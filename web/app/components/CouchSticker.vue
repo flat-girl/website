@@ -22,17 +22,17 @@ const pose = computed(() => {
     filter: `drop-shadow(${horizontal * 60}px ${vertical * 30}px 10.7px rgb(0 0 30 / 30%))`,
     frameX: -(frame % 4) * 108,
     frameY: -Math.floor(frame / 4) * 108,
-    foilX: -224.354 + horizontal * 448.707,
-    foilY: -165.171 + vertical * 313.198,
-    shineX: -448.707 + horizontal * 205.829,
-    shineY: -772.114 + vertical * 205.829,
+    foilX: -226.772 + horizontal * 453.544,
+    foilY: -166.784 + vertical * 316.574,
+    shineX: -453.544 + horizontal * 208.046,
+    shineY: -780.269 + vertical * 208.046,
   }
 })
 </script>
 
 <template>
   <svg
-    class="sticker" viewBox="0 0 224.354 139.454" role="img"
+    class="sticker" viewBox="0 0 226.772 141.293" role="img"
     aria-label="Die-cut glitter sticker of Flat Girl on a couch"
     :style="{ transform: pose.transform, filter: pose.filter }"
   >
@@ -50,14 +50,14 @@ const pose = computed(() => {
       <mask :id="`${id}-flecks`"><rect width="100%" height="100%" :fill="`url(#${id}-frames)`" /></mask>
       <image
         :id="`${id}-shine`" :href="reflection" :x="pose.shineX" :y="pose.shineY"
-        width="1121.768" height="1683.682" preserveAspectRatio="xMidYMid slice"
+        width="1133.860" height="1701.831" preserveAspectRatio="xMidYMid slice"
       />
     </defs>
     <g :mask="`url(#${id}-cut)`">
       <g :mask="`url(#${id}-exposed)`">
         <rect width="100%" height="100%" fill="#aaa" />
         <g :mask="`url(#${id}-flecks)`">
-          <image :href="foil" :x="pose.foilX" :y="pose.foilY" width="673.061" height="469.797" />
+          <image :href="foil" :x="pose.foilX" :y="pose.foilY" width="680.316" height="474.861" />
         </g>
         <use :href="`#${id}-shine`" opacity="0.03" />
       </g>
