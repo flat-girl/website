@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print editor · Flat Girl</title>
+<link rel="stylesheet" href="/editor.css">
+
+<header><h1>Print editor</h1><nav aria-label="Design files">
+  <button id="open">Open design</button><input hidden type="file" id="file" accept=".json">
+  <button id="save">Save design</button><button id="pdf" class="primary">Download print PDF</button>
+</nav></header>
+<main><div class="workspace">
+  <div class="tools"><label>Face <select id="side"><option value="front">Front</option><option value="back">Back</option></select></label>
+    <button id="addText">Add text</button><button id="addImage">Add image</button>
+    <input hidden id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg">
+    <button id="background">Card background</button>
+  </div>
+  <div class="stage"><div id="proof" aria-label="Editable unfolded card"></div>
+    <span class="dimension" id="dimensions"></span></div>
+</div>
+<aside>
+  <label>Selection <select id="objects" aria-label="Select a layer"></select></label>
+  <hr><h2 id="heading">Inspector</h2><p id="empty">Select the card or a layer to edit it.</p>
+  <div id="cardTools" class="stack" hidden>
+    <label>Background <select id="fill"><option value="solid">Solid color</option><option value="gradient">Linear gradient</option></select></label>
+    <label id="solidTools" class="row">Card color <input id="paper" type="color"></label>
+    <div id="gradientTools" class="stack" hidden><label>Direction (°)<input id="angle" type="number" min="-180" max="180"></label>
+      <h3>Color stops</h3><div id="stops" class="stack"></div><button id="addStop">Add color stop</button></div>
+  </div>
+  <div id="textTools" class="stack" hidden>
+    <label>Text <textarea id="text" rows="3"></textarea></label>
+    <label>Lettering <select id="kind"><option value="plain">Plain text</option><option value="circular">Circular text</option><option value="wordart">WordArt</option></select></label>
+    <div id="circleTools" class="stack" hidden>
+      <div class="pair"><label><span>Radius (<span data-unit>in</span>)</span><input id="radius" type="number" step=".01"></label>
+        <label>Arc (°)<input id="arc" type="number" min="1" max="360" step="1"></label></div>
+      <label>Direction <select id="circleDirection"><option value="clockwise">Clockwise</option><option value="counterclockwise">Counterclockwise</option></select></label>
+    </div>
+    <button id="preset" aria-haspopup="dialog"></button>
+    <label id="inkTools" class="row">Text color <input type="color" id="ink"></label>
+    <label>Type size (pt)<input id="size" type="number" min="2.88" max="144" step=".01"></label>
+  </div>
+  <div id="imageTools" class="stack" hidden>
+    <h3>Resize</h3><div class="pair"><label><span>Width (<span data-unit>in</span>)</span><input id="width" type="number" min=".01" max="20" step=".01"></label>
+      <label><span>Height (<span data-unit>in</span>)</span><input id="height" type="number" min=".01" step=".01"></label></div>
+    <h3>Crop (%)</h3><div class="pair" id="crop"></div><button id="resetCrop">Reset crop</button>
+  </div>
+  <div id="transformTools" class="stack" hidden><hr><h3>Position on face</h3>
+    <div class="triple"><label><span>X (<span data-unit>in</span>)</span><input id="x" type="number" min="0" max="4.1" step=".01"></label>
+      <label><span>Y (<span data-unit>in</span>)</span><input id="y" type="number" min="0" max="1.5" step=".01"></label>
+      <label>Rotate (°)<input id="tilt" type="number" min="-180" max="180" step="1"></label></div>
+    <div class="actions"><button id="lower">Move down</button><button id="raise">Move up</button><button id="remove">Delete</button></div>
+  </div>
+  <p id="status" role="status"></p>
+</aside></main>
+<dialog id="gallery" aria-labelledby="galleryTitle"><div class="row"><h2 id="galleryTitle">WordArt gallery</h2><button id="close">Close</button></div><div id="tiles"></div></dialog>
+<script src="/editor.js"></script>
+</html>

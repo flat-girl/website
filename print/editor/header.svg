@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4.1in" height="3in" viewBox="0 0 410 300">
+  <title>Header card template</title>
+  <rect id="paper" width="410" height="300" fill="white"/>
+  <!-- Both faces use upright local coordinates. -->
+  <g id="back" transform="translate(410 150) rotate(180)"/>
+  <g id="front" transform="translate(0 150)"/>
+  <g id="debug-guides" fill="none" stroke-width="0.7">
+    <path id="fold" d="M0 150H410" stroke="#316598" stroke-dasharray="9 3 2 3"/>
+  </g>
+</svg>

@@ -21,3 +21,5 @@ cloud/aws/profiles.local.json
 .env
 .env.*
 !.env.example
+/print/editor/.samples/
+/print/*/output/

@@ -1,0 +1,8 @@
+{
+  "name": "Sticker pack header",
+  "unit": "in",
+  "width": 4.1,
+  "faceHeight": 1.5,
+  "sheet": "actual-size",
+  "filename": "header"
+}
