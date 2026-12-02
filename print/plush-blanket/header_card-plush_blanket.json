@@ -40,8 +40,8 @@
   "front": [
     {
       "id": "96f33df5-bc48-47bf-96e8-a65b658f5b06",
-      "x": 159.597,
-      "y": 199.227,
+      "x": 129.546,
+      "y": 195.192,
       "tilt": 0,
       "type": "image",
       "name": "sarah_artwork_front_no.png",
@@ -58,8 +58,8 @@
     },
     {
       "id": "1a049688-cf97-4172-aa20-fbad580dbd20",
-      "x": 721.725,
-      "y": 114.741,
+      "x": 651.674,
+      "y": 110.706,
       "tilt": 0,
       "type": "text",
       "style": "sunset",
@@ -69,8 +69,8 @@
     },
     {
       "id": "c0f2933c-2324-4211-b73c-4bbfaabac167",
-      "x": 397.947,
-      "y": 302.514,
+      "x": 353.896,
+      "y": 298.479,
       "tilt": -5,
       "type": "text",
       "style": "purple",
@@ -80,8 +80,8 @@
     },
     {
       "id": "4b015037-b4e1-45a2-abbd-8e6b8dce6fb0",
-      "x": 698.839,
-      "y": 307.074,
+      "x": 646.788,
+      "y": 303.039,
       "tilt": -15,
       "type": "text",
       "style": "blues",
@@ -91,8 +91,8 @@
     },
     {
       "id": "187fbfcb-9e8f-4db1-872d-d213a572be6d",
-      "x": 1005.736,
-      "y": 305.452,
+      "x": 949.685,
+      "y": 300.094,
       "tilt": 0,
       "type": "image",
       "name": "As_seen_on_TV.svg",
@@ -111,8 +111,8 @@
   "back": [
     {
       "id": "c3394510-0210-482f-a0d9-36713d946087",
-      "x": 1039.73,
-      "y": 197.951,
+      "x": 970.679,
+      "y": 193.916,
       "tilt": 0,
       "type": "image",
       "name": "sarah_artwork_back.png",
@@ -129,8 +129,8 @@
     },
     {
       "id": "e776b818-c793-41a1-81ec-30147067f2aa",
-      "x": 165.758,
-      "y": 176.755,
+      "x": 158.368,
+      "y": 181.886,
       "tilt": 0,
       "type": "image",
       "name": "Cannabis_leaf.svg.webp",
@@ -147,8 +147,8 @@
     },
     {
       "id": "ee0d575c-846d-4e7d-b620-1af13b3ac22e",
-      "x": 606.429,
-      "y": 150.706,
+      "x": 575.378,
+      "y": 146.671,
       "tilt": 0,
       "type": "text",
       "style": "up",
@@ -158,8 +158,8 @@
     },
     {
       "id": "087c80d6-75e1-4df3-9326-c4d3088aad8b",
-      "x": 454.283,
-      "y": 71.73,
+      "x": 433.539,
+      "y": 87.317,
       "tilt": 0,
       "type": "text",
       "style": "horizon",
@@ -172,8 +172,8 @@
     },
     {
       "id": "3c4e45ef-f730-4338-9c2d-7d65138ccd1c",
-      "x": 590.551,
-      "y": 216.535,
+      "x": 550,
+      "y": 212.5,
       "tilt": 0,
       "type": "text",
       "style": "plain",
@@ -183,8 +183,8 @@
     },
     {
       "id": "352e093a-aa15-40e6-a9a1-b708c382a2cf",
-      "x": 476.841,
-      "y": 327.943,
+      "x": 445.79,
+      "y": 319.908,
       "tilt": 0,
       "type": "text",
       "style": "circular",
@@ -197,30 +197,30 @@
     },
     {
       "id": "b6cd3295-d672-4e2d-aaba-9aaf7d24acdc",
-      "x": 769.796,
-      "y": 203.06,
+      "x": 719.221,
+      "y": 190.918,
       "tilt": 0,
       "type": "text",
       "style": "radial",
-      "text": "Smoke with Sarah!",
+      "text": "Smoke with her!",
       "ink": "#151515",
       "size": 41.667
     },
     {
       "id": "a1ebaf96-d1ed-43cd-95d0-5817bf70d265",
-      "x": 898.467,
-      "y": 399.505,
+      "x": 829.568,
+      "y": 392.355,
       "tilt": 0,
       "type": "text",
       "style": "plain",
-      "text": "Boring Flat Girl is an independent work of parody art. It is not \naffiliated  with or endorsed by the Above the Influence campaign.",
+      "text": "Boring Flat Girl is an independent work of parody art. We are not\n affiliated with or endorsed by the makers of the original commercial.",
       "ink": "#151515",
       "size": 15.278
     },
     {
       "id": "abb4b750-66c1-4eda-8c22-4c4c166f6540",
-      "x": 168.54,
-      "y": 374.699,
+      "x": 165.565,
+      "y": 368.659,
       "tilt": 0,
       "type": "text",
       "style": "mauve",
@@ -230,14 +230,14 @@
     },
     {
       "id": "426b4668-c404-471d-bae2-d976efc36294",
-      "x": 761.932,
-      "y": 288.897,
+      "x": 716.156,
+      "y": 284.214,
       "tilt": -5,
       "type": "text",
       "style": "gray-block",
       "text": "COUCH TIME",
       "ink": "#006d8f",
-      "size": 48.611
+      "size": 62.5
     }
   ],
   "template": "plush-blanket"

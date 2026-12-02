@@ -1,8 +1,8 @@
 {
   "name": "Plush blanket header",
-  "unit": "cm",
-  "width": 30,
-  "faceHeight": 11,
+  "unit": "in",
+  "width": 11,
+  "faceHeight": 4.25,
   "sheet": "actual-size",
   "filename": "plush-blanket"
 }

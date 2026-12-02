@@ -20,7 +20,7 @@
   "front": [
     {
       "id": "0897d9db-ace8-4930-a20a-f51d8b3b20cf",
-      "x": 185.06,
+      "x": 180.546341,
       "y": 100.654,
       "tilt": -5,
       "type": "text",
@@ -31,7 +31,7 @@
     },
     {
       "id": "d79504f5-cc71-451b-a2f8-c62cd6e2fe81",
-      "x": 282.653,
+      "x": 275.759024,
       "y": 101.94,
       "tilt": -15,
       "type": "text",
@@ -42,7 +42,7 @@
     },
     {
       "id": "63d92328-6e9d-4bee-aa4c-912d0df01973",
-      "x": 264.025,
+      "x": 257.585366,
       "y": 39.639,
       "tilt": 0,
       "type": "text",
@@ -53,7 +53,7 @@
     },
     {
       "id": "5f64e920-b19f-4e38-a2e6-90e87979a32e",
-      "x": 68.461,
+      "x": 66.79122,
       "y": 76.87,
       "tilt": 0,
       "type": "image",
@@ -71,7 +71,7 @@
     },
     {
       "id": "f9f11f13-ed7e-44d5-9ecf-2759d10efc08",
-      "x": 360.516,
+      "x": 351.722927,
       "y": 102.936,
       "tilt": 0,
       "type": "image",
@@ -91,7 +91,7 @@
   "back": [
     {
       "id": "0ea04285-bee0-4b90-b196-0a7c2119f981",
-      "x": 346.252,
+      "x": 337.806829,
       "y": 63.24,
       "tilt": 0,
       "type": "image",
@@ -109,7 +109,7 @@
     },
     {
       "id": "8066cb08-f806-4d5d-a544-072eb601e1cb",
-      "x": 49.027,
+      "x": 47.83122,
       "y": 78.346,
       "tilt": 0,
       "type": "image",
@@ -127,7 +127,7 @@
     },
     {
       "id": "57c75f6f-0ba6-4a5f-8c28-501fae3b1604",
-      "x": 226.683,
+      "x": 219.154,
       "y": 92.721,
       "tilt": 0,
       "type": "image",
@@ -145,7 +145,7 @@
     },
     {
       "id": "925bc749-8ba6-493a-a7df-cebdf6e68bc2",
-      "x": 152.547,
+      "x": 148.826341,
       "y": 32.526,
       "tilt": 0,
       "type": "image",
@@ -163,7 +163,7 @@
     },
     {
       "id": "7244f0f8-b689-4c58-8ab0-376a96bf4539",
-      "x": 42.5,
+      "x": 41.463415,
       "y": 16.609,
       "tilt": 0,
       "type": "text",
@@ -174,7 +174,7 @@
     },
     {
       "id": "c8db8a84-403b-4899-af35-4f6c62d79a4b",
-      "x": 124.753,
+      "x": 121.710244,
       "y": 90.705,
       "tilt": 0,
       "type": "text",
@@ -185,7 +185,7 @@
     },
     {
       "id": "09352070-a037-475f-afb0-e1a4a5ca6c03",
-      "x": 246.011,
+      "x": 240.010732,
       "y": 30.205,
       "tilt": 0,
       "type": "text",
@@ -196,18 +196,18 @@
     },
     {
       "id": "09843733-15c1-441d-9711-ebdd7bdc17f0",
-      "x": 105,
-      "y": 137,
+      "x": 100,
+      "y": 137.5,
       "tilt": 0,
       "type": "text",
       "style": "plain",
       "text": "IN THE NEAR FUTURE YOU WILL RECEIVE A REAL\nBORING FLAT GIRL PLUSH BLANKET, WE SWEAR",
       "ink": "#151515",
-      "size": 8.333
+      "size": 7.916667
     },
     {
       "id": "0b31ee41-e009-4d19-bcbe-753d79514ebe",
-      "x": 203.952,
+      "x": 198.977561,
       "y": 143.2,
       "tilt": 0,
       "type": "text",
@@ -218,14 +218,14 @@
     },
     {
       "id": "d4cab016-a7d2-4fa9-befe-b9801944b985",
-      "x": 308.227,
-      "y": 138.5,
+      "x": 298.227,
+      "y": 138,
       "tilt": 0,
       "type": "text",
       "style": "plain",
-      "text": "Boring Flat Girl is an independent work of parody art. It is not\naffiliated with or endorsed by the Above the Influence campaign.",
+      "text": "Boring Flat Girl is an independent work of parody art. We are not\naffiliated with or endorsed by the makers of the original commercial.",
       "ink": "#151515",
-      "size": 6.944
+      "size": 6.667
     }
   ],
   "template": "sticker-pack"
