@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { storefront, launchSignup, soldOutSignup } from '~/content/storefront'
+import plushBlanketTitle from '~/assets/images/plush-blanket-title.svg'
 
 // This Nuxt page owns search/social metadata; Shopify's listing describes its own storefront.
 const canonicalUrl = 'https://flatgirl.net/'
@@ -45,7 +46,10 @@ watch(state, async (next, previous) => {
 
 <template>
   <main class="product-page">
-    <h1>{{ storefront.title }}</h1>
+    <h1>
+      <span class="sr-only">{{ storefront.title }}</span>
+      <img :src="plushBlanketTitle" alt="" width="839" height="368">
+    </h1>
     <SarahCarousel />
     <div class="description">
       <p>Making plush blankets because we can't be the only ones who saw this commercial as kids 🤧</p>
@@ -67,7 +71,7 @@ watch(state, async (next, previous) => {
 
 <style scoped>
 .product-page { width: calc(100% - 2rem); max-width: 40rem; margin-inline: auto; padding-block: 1rem 1.5rem; }
-h1 { margin-bottom: 1rem; font-size: 1.875rem; line-height: 1.2; font-weight: 700; text-align: center; }
+h1 { max-width: 24rem; margin: 0 auto 1rem; }
 .description { max-width: 28rem; margin: 2rem auto 0; }
 .purchase + .signup { margin-top: 3rem; }
 .commerce-status { max-width: 28rem; margin: 1.5rem auto 0; min-height: 17rem; text-align: center; }

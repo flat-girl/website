@@ -19,7 +19,7 @@ const emit = defineEmits<{ buy: [] }>()
     <div v-if="canBuy" class="callout">
       <p class="callout-title"><strong><em>ATTENTION</em></strong></p>
       <p>
-        Drop 2 comes with the following stocking stuffers / collectables that will be delivered <strong>BEFORE</strong> Christmas 🤶🎄     </p>
+        Drop 2 comes with the following <strong>STOCKING STUFFERS</strong> that will be delivered before Christmas 🤶🎄     </p>
       <ul>
         <li>1x Holographic Flat Girl Sticker</li>
         <li>1x Glitter Couch Sticker </li>
