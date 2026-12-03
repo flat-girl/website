@@ -19,19 +19,14 @@ const emit = defineEmits<{ buy: [] }>()
     <div v-if="canBuy" class="callout">
       <p class="callout-title"><strong><em>ATTENTION</em></strong></p>
       <p>
-        We sold out of Drop 1, 500 units with guaranteed* fulfillment by Christmas.
-        We are opening up <strong>Drop 2</strong>, an additional 500 units with fulfilment [as fast as we can but] <strong>AFTER</strong> Christmas.
-      </p>
-      <p>
-        If you are buying this as a gift for someone, drop 2 comes with the following stocking stuffers / collectables that will be delivered <strong>BEFORE</strong> Christmas.
-      </p>
+        Drop 2 comes with the following stocking stuffers / collectables that will be delivered <strong>BEFORE</strong> Christmas 🤶🎄     </p>
       <ul>
         <li>1x Holographic Flat Girl Sticker</li>
         <li>1x Glitter Couch Sticker </li>
         <li>1x Flat Girl IOU Coupon</li>
       </ul>
       <p>
-        Super cool renderings in the margin. A self-proclaimed $16 value for <strong>FREE!</strong> Our GOAT is generous, in flat girl we trust 🫡
+        A self-proclaimed $16 value for <strong>FREE!</strong> Our GOAT is generous, in flat girl we trust 🫡
       </p>
     </div>
     <div class="purchase-controls">
@@ -39,7 +34,7 @@ const emit = defineEmits<{ buy: [] }>()
       <p class="price">{{ formatMoney(product.price) }}</p>
       <p class="shipping">{{ storefront.shipping }}</p>
       <p v-if="canBuy">Free Stocking Stuffers</p>
-      <p v-if="canBuy" aria-describedby="fulfillment-note">{{ storefront.fulfillment }}</p>
+      <p v-if="canBuy">{{ storefront.fulfillment }}</p>
       <p class="stock sold-out">Drop 1 - <strong>0</strong> of <strong>500</strong> Remaining</p>
       <p v-if="product.quantityAvailable !== null" class="stock" :class="{ 'sold-out': product.quantityAvailable === 0 }">Drop 2 - <strong>{{ product.quantityAvailable }}</strong> of <strong>{{ storefront.editionSize }}</strong> Remaining</p>
       <form class="purchase-form" @submit.prevent="emit('buy')">
@@ -54,7 +49,6 @@ const emit = defineEmits<{ buy: [] }>()
         </button>
       </form>
     </div>
-    <p v-if="canBuy" id="fulfillment-note" class="fulfillment-note">*Guarantees are hard this day and age 🤷‍♂️</p>
   </section>
 </template>
 
@@ -81,7 +75,6 @@ const emit = defineEmits<{ buy: [] }>()
 .buy img { width: 22px; height: auto; flex-shrink: 0; }
 button:disabled { opacity: .4; cursor: not-allowed; }
 .sold-out { text-decoration: line-through; }
-.fulfillment-note { margin: 2.5rem auto 0; font-size: .75rem; color: #555; }
 @media (max-width: 30rem) {
   .purchase { --bottom-art-offset: calc(10vw + 0.75rem); }
   .purchase-controls { padding-block: 2.5rem; }

@@ -93,11 +93,13 @@ for (const scenario of ['sold-out', 'closed', 'waitlist']) {
       await expect(page.getByLabel('Selected quantity')).toHaveText('0')
       await expect(page.getByRole('button', { name: 'Decrease quantity' })).toBeDisabled()
       await expect(page.getByRole('button', { name: 'Increase quantity' })).toBeDisabled()
-      await expect(page.locator('.stock')).toHaveCSS('text-decoration-line', 'line-through')
-      await expect(page.locator('#fulfillment-note')).toHaveCount(0)
+      for (const drop of [1, 2]) {
+        await expect(page.getByText(`Drop ${drop} - 0 of 500 Remaining`, { exact: true })).toHaveCSS('text-decoration-line', 'line-through')
+      }
     } else {
       await expect(page.getByRole('button', { name: 'Buy now', exact: true })).toHaveCount(0)
     }
+    await expect(page.getByText('Flat Girl is an independent work of parody art.', { exact: false })).toBeVisible()
     await page.getByLabel('Email address').fill('reader@example.com')
     const sent = page.waitForRequest(request => request.url().endsWith('/api/subscribe'))
     await page.getByRole('button', { name: 'Keep me posted' }).click()
