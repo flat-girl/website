@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { storefront, launchSignup, soldOutSignup } from '~/content/storefront'
+import plushBlanketTitle from '~/assets/images/plush-blanket-title.svg'
 
 // This Nuxt page owns search/social metadata; Shopify's listing describes its own storefront.
 const canonicalUrl = 'https://flatgirl.net/'
@@ -45,7 +46,10 @@ watch(state, async (next, previous) => {
 
 <template>
   <main class="product-page">
-    <h1>{{ storefront.title }}</h1>
+    <h1>
+      <span class="sr-only">{{ storefront.title }}</span>
+      <img :src="plushBlanketTitle" alt="" width="839" height="368">
+    </h1>
     <SarahCarousel />
     <div class="description">
       <p>Making plush blankets because we can't be the only ones who saw this commercial as kids 🤧</p>
@@ -61,16 +65,18 @@ watch(state, async (next, previous) => {
       <button v-if="state === 'failed'" type="button" class="retry" @click="refresh()">Try again? 🥺👉👈</button>
       <noscript v-if="commerce">Enable JavaScript to check availability and buy a blanket.</noscript>
     </div>
+    <p class="parody-note">Flat Girl is an independent work of parody art. We are not affiliated with or endorsed by the makers of the original commercial.</p>
   </main>
 </template>
 
 <style scoped>
-.product-page { width: calc(100% - 2rem); max-width: 40rem; margin-inline: auto; padding-block: 1rem calc(3.5rem + env(safe-area-inset-bottom, 0px)); }
-h1 { margin-bottom: 1rem; font-size: 1.875rem; line-height: 1.2; font-weight: 700; text-align: center; }
+.product-page { width: calc(100% - 2rem); max-width: 40rem; margin-inline: auto; padding-block: 1rem 1.5rem; }
+h1 { max-width: 24rem; margin: 0 auto 1rem; }
 .description { max-width: 28rem; margin: 2rem auto 0; }
 .purchase + .signup { margin-top: 3rem; }
 .commerce-status { max-width: 28rem; margin: 1.5rem auto 0; min-height: 17rem; text-align: center; }
 .purchase-message:not(:empty) { max-width: 28rem; margin: 1rem auto 0; font-size: .875rem; text-align: center; }
 .retry { display: block; margin: .75rem auto 0; }
-@media (min-width: 48rem) { .product-page { width: calc(100% - 4rem); padding-block: 2rem; } }
+.parody-note { max-width: 28rem; margin: 2.5rem auto 0; font-size: .75rem; color: #555; text-align: center; }
+@media (min-width: 48rem) { .product-page { width: calc(100% - 4rem); } }
 </style>

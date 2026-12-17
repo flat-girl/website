@@ -69,8 +69,8 @@ workflow when there is a concrete custom implementation to deploy.
 
 ## Diagnostic assets
 
-The template now lives under `.shopify/theme/templates/`, following the existing
-Git-ignore policy for `.shopify`. The reusable checker runs ten paired theme/Storefront reads and is tracked at
+The template now lives under `shopify/theme/templates/`. The reusable checker runs ten paired
+theme/Storefront reads and is tracked at
 `tools/shopify_stock_check.py`; usage is in [SHOPIFY.md](../SHOPIFY.md#repeat-the-ten-read-theme-check).
 
 Updated November 17, 2026, 2:46 PM Central. **Both Storefront and theme reads have
@@ -113,7 +113,7 @@ and existing files remain the source of truth for its redirects.
 
 1. In Shopify → Online Store → Themes → the existing redirect theme → Edit code,
    add or update **`templates/product.flatgirl-data.liquid`**. Copy the complete contents of
-   [the repository template](../../.shopify/theme/templates/product.flatgirl-data.liquid)
+   [the repository template](../../shopify/theme/templates/product.flatgirl-data.liquid)
    and save. Use a Liquid file, not a JSON template. Do not assign it to the
    product or replace `product.json` / `layout/theme.liquid`. This adds only an
    opt-in `?view=flatgirl-data` response; normal product visits keep redirecting.

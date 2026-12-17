@@ -1,5 +1,9 @@
 # Shopify integration proof
 
+For individual blanket mailers, use the [Drop 1 fulfillment split workflow](workflows/20261210_DROP_1_BLANKET_MAILERS.md).
+
+For the December stamped-envelope batches, use the [stocking stuffer mailing workflow](workflows/20261209_STOCKING_STUFFER_MAIL.md).
+
 For Drop 2 cart verification and the switch from temporary backorders to 500 available blankets, follow the [Stocking Stuffer Pack launch workflow](workflows/20261124_STOCKING_STUFFER_DROP.md).
 
 The [Meta sales dataset plan](plans/meta-sales-dataset-plan.md) moves website
@@ -127,7 +131,7 @@ the planned direction; implementation is pending. An Admin-backed cache must
 also be tested for freshness. The recorded evidence and next-step requirements
 are in the [experiment workflow](workflows/20261117_SHOPIFY_THEME_DATA_PROOF.md#observation-and-shortcoming).
 
-The schema-2 template in `.shopify/theme/templates/product.flatgirl-data.liquid`
+The schema-2 template in `shopify/theme/templates/product.flatgirl-data.liquid`
 uses product-level price/availability and the owner's requested
 `product.selected_or_first_available_variant.inventory_quantity` lookup.
 It has no hardcoded variant ID or loop. The owner reports it is installed and
@@ -176,9 +180,8 @@ never zero. Missing/invalid token configuration exits before sending requests.
 Each request has a ten-second timeout. This checks endpoint responses, not
 browser CORS or guaranteed freshness of Shopify's upstream data.
 
-The template is at `.shopify/theme/templates/product.flatgirl-data.liquid` and
-remains ignored by Git under the existing `.shopify` rule. The checker itself
-lives in tracked source under `tools/`.
+The template is at `shopify/theme/templates/product.flatgirl-data.liquid` and
+the checker lives under `tools/`.
 
 ## Offline checks
 

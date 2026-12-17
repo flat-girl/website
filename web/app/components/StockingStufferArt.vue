@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import ink from '~/assets/stocking-stuffers/flat-girl-print-small.webp'
+import stickerPackHeader from '~/assets/stocking-stuffers/sticker-pack-header.webp'
 import { tiltTransform } from '~/utils/stockingStuffers'
 
 const images = useImages()
 const front = images.find(image => image.id === 'iou-front')
-const back = images.find(image => image.id === 'iou-back')
-if (!front || !back) throw new Error('The stocking stuffer artwork requires both IOU coupon images')
+if (!front) throw new Error('The stocking stuffer artwork requires the IOU coupon front')
 
 // Resting angles in degrees. Positive turns clockwise, negative counterclockwise.
 const initialRotation = {
   iouFront: -12, // top left
   sarah: 16,     // top right
   couch: -8,     // bottom left
-  iouBack: -5,   // bottom right
+  packHeader: -5, // bottom right
 }
 
 const frame = useTemplateRef('frame')
@@ -38,7 +38,7 @@ function piecePose(restingAngle: number, quarter: number, twistDirection: number
 const frontPose = piecePose(initialRotation.iouFront, 0, 1)
 const sarahPose = piecePose(initialRotation.sarah, 1, -1)
 const couchPose = piecePose(initialRotation.couch, 2, 1)
-const backPose = piecePose(initialRotation.iouBack, 3, -1)
+const headerPose = piecePose(initialRotation.packHeader, 3, -1)
 
 onMounted(() => {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -90,7 +90,7 @@ onBeforeUnmount(() => stopTracking?.())
     <div class="corner front"><img :src="front.src" :srcset="front.srcset" sizes="(max-width: 30rem) 31vw, 9rem" alt="" :width="front.width" :height="front.height" :style="{ transform: tiltTransform(frontPose.x, frontPose.y, frontPose.rotation, tiltDegrees) }"></div>
     <div class="corner sarah"><FlatGirlSticker v-bind="sarahPose" :tilt-degrees="tiltDegrees" :ink="ink" /></div>
     <div class="corner couch"><CouchSticker v-bind="couchPose" :tilt-degrees="tiltDegrees" /></div>
-    <div class="corner back"><img :src="back.src" :srcset="back.srcset" sizes="(max-width: 30rem) 31vw, 9rem" alt="" :width="back.width" :height="back.height" :style="{ transform: tiltTransform(backPose.x, backPose.y, backPose.rotation, tiltDegrees) }"></div>
+    <div class="corner pack-header"><img :src="stickerPackHeader" alt="" width="480" height="180" :style="{ transform: tiltTransform(headerPose.x, headerPose.y, headerPose.rotation, tiltDegrees) }"></div>
   </div>
 </template>
 
@@ -115,14 +115,14 @@ onBeforeUnmount(() => stopTracking?.())
 .front { place-self: start; }
 .sarah { place-self: start end; }
 .couch { place-self: end start; }
-.back { place-self: end; }
-.couch, .back { translate: 0 var(--bottom-art-offset); }
+.pack-header { place-self: end; }
+.couch, .pack-header { translate: 0 var(--bottom-art-offset); }
 .sarah > svg { width: auto; height: 100%; aspect-ratio: 147.582 / 215.847; }
 .couch > svg { width: 100%; height: auto; }
 .corner img { width: 100%; height: auto; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 20%)); }
 @media (max-width: 30rem) {
   .corner img { width: 112%; max-width: none; }
   .front img { justify-self: start; }
-  .back img { justify-self: end; }
+  .pack-header img { justify-self: end; }
 }
 </style>

@@ -112,6 +112,7 @@ function move(offset: number) {
       <figure v-show="index === active">
         <img
           :src="image.src" :srcset="image.srcset" :sizes="image.sizes"
+          :style="{ width: image.sizes }"
           :width="image.width" :height="image.height" :alt="image.alt"
           :loading="index === 0 ? 'eager' : 'lazy'"
         >
@@ -134,7 +135,7 @@ function move(offset: number) {
 <style scoped>
 .carousel {
   width: 100%;
-  max-width: 24rem;
+  max-width: 23rem;
   margin-inline: auto;
 }
 
@@ -143,7 +144,7 @@ figure {
 }
 
 img {
-  width: 100%;
+  margin-inline: auto;
 }
 
 figcaption {

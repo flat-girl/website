@@ -92,7 +92,7 @@ test.describe('generated commerce build', () => {
     await expect(firstDrop).toHaveCSS('text-decoration-line', 'line-through')
     await expect(page.getByText('Drop 2 - 0 of 500 Remaining', { exact: true })).toBeVisible()
     await expect(page.getByLabel('Selected quantity')).toHaveText('0')
-    await expect(page.locator('#fulfillment-note')).toHaveCount(0)
+    await expect(page.getByText('Flat Girl is an independent work of parody art.', { exact: false })).toBeVisible()
     available = true
     await page.evaluate(() => window.dispatchEvent(new Event('focus')))
     await expect(page.getByRole('button', { name: 'Buy now', exact: true })).toBeEnabled()
