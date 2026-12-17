@@ -12,6 +12,8 @@ historical procedure, especially one containing cleanup commands.
 
 | Date | Workflow |
 | --- | --- |
+| 2026-12-10 | [Drop 1 blanket mailers — #1398 check and bulk split pending](20261210_DROP_1_BLANKET_MAILERS.md) |
+| 2026-12-09 | [Stocking stuffer mailing and return labels — physical and Shopify rehearsals pending](20261209_STOCKING_STUFFER_MAIL.md) |
 | 2026-11-24 | [Stocking Stuffer Pack and Drop 2 launch — shared image privacy update, S3 uploads and beta publication pending](20261124_STOCKING_STUFFER_DROP.md) |
 | 2026-11-18 | [View source attribution in admin — implementation and rollout pending](20261118_VIEW_SOURCE_ATTRIBUTION.md) |
 | 2026-11-18 | [Meta sales dataset migration — implementation and rollout pending](20261118_META_SALES_DATASET_MIGRATION.md) |

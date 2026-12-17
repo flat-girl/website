@@ -1,5 +1,9 @@
 # Shopify integration — session plan
 
+The [Drop 1 blanket mailer workflow](../workflows/20261210_DROP_1_BLANKET_MAILERS.md) tracks the #1409 pilot and bulk fulfillment split.
+
+The [December stocking stuffer mailing workflow](../workflows/20261209_STOCKING_STUFFER_MAIL.md) covers partial fulfillments, return labels and the staff email rehearsal.
+
 The [Stocking Stuffer Pack launch workflow](../workflows/20261124_STOCKING_STUFFER_DROP.md) tracks the two-line checkout, beta rehearsal and November 24 inventory cutover. Deployment is pending.
 
 **Updated:** November 17, 2026. **Inventory decision:** custom verification needed;
@@ -18,7 +22,7 @@ handoff below remain separate work.
 requested `product.selected_or_first_available_variant.inventory_quantity` lookup,
 with no hardcoded variant ID or loop. The owner reports successful installation
 and an update arriving before their Admin API read refreshed. The template is
-now under `.shopify/theme/templates/` (Git-ignored); repeatable checks use
+now under `shopify/theme/templates/`. Repeatable checks use
 `tools/shopify_stock_check.py`. Repeated stability verification remains pending.
 The following comparison describes the older template.
 
