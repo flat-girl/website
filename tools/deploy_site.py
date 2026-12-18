@@ -28,6 +28,8 @@ import commerce_build
 
 MUTABLE='public, max-age=0, s-maxage=60, must-revalidate'
 ROOT_FILES={'index.html','200.html','404.html','_payload.json','robots.txt','build.json','favicon.ico','favicon.svg','sitemap.xml'}
+FLATSPACE_FILES={'flatspace/index.html','flatspace/_payload.json'}
+PAGE_FILES=commerce_build.POLICY_FILES | FLATSPACE_FILES
 TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
        '.json':'application/json','.txt':'text/plain; charset=utf-8','.xml':'application/xml','.svg':'image/svg+xml',
        '.ico':'image/x-icon','.png':'image/png','.webp':'image/webp','.woff':'font/woff','.woff2':'font/woff2'}
@@ -36,7 +38,7 @@ def classify(key):
     parts=Path(key).parts
     if not parts or key.startswith('/') or '\\' in key or any(p.startswith('.') for p in parts):raise ValueError(f'Unsafe output path: {key}')
     if private_artwork(key):raise ValueError(f'Private artwork in site output: {key}')
-    if key not in ROOT_FILES and key not in commerce_build.POLICY_FILES and not key.startswith('_nuxt/'):
+    if key not in ROOT_FILES and key not in PAGE_FILES and not key.startswith('_nuxt/'):
         raise ValueError(f'Unrecognized public file: {key}')
     suffix=Path(key).suffix
     if suffix not in TYPES:raise ValueError(f'Unrecognized content type: {key}')
@@ -44,7 +46,7 @@ def classify(key):
     phase=0 if immutable else 3 if key in ('_nuxt/builds/latest.json','build.json') else 2 if key=='index.html' else 1
     return dict(contentType=TYPES[suffix],cacheControl=IMMUTABLE if immutable else MUTABLE,phase=phase)
 
-def file_manifest(directory):
+def public_files(directory):
     files=[]
     for path in sorted(directory.rglob('*')):
         if path.is_symlink():raise ValueError('Symlinks are not publishable')
@@ -54,6 +56,12 @@ def file_manifest(directory):
         files.append(dict(key=key,sha256=sha256(data),bytes=len(data),**classify(key)))
     if not any(f['key']=='index.html' and f['bytes']>0 for f in files):raise ValueError('Missing nonempty index.html')
     return sorted(files,key=lambda f:(f['phase'],f['key']))
+
+def file_manifest(directory):
+    files=public_files(directory)
+    if not FLATSPACE_FILES.issubset(f['key'] for f in files if f['bytes']):
+        raise ValueError('Missing Flatspace page or payload')
+    return files
 
 def destination(aws,env):
     out=aws.outputs(env)
@@ -247,7 +255,7 @@ def verify(aws,env,directory):
     auth=beta_login() if env=='beta' else None
     if env=='beta':
         paths=['/','/'+next(f['key'] for f in manifest['files'] if f['key'].startswith('_nuxt/'))]
-        paths += ['/'+f['key'].removesuffix('index.html') for f in manifest['files'] if f['key'] in commerce_build.POLICY_FILES]
+        paths += ['/'+f['key'].removesuffix('index.html') for f in manifest['files'] if f['key'] in PAGE_FILES]
         for base in [origin,'https://'+out['DistributionDomainName']]:
             for path in paths:
                 status,headers,_=request(base+path)
@@ -260,11 +268,11 @@ def verify(aws,env,directory):
         cache=headers.get('Cache-Control','')
         if cache!=entry['cacheControl']:raise ValueError(f'Cache policy differs: {path}')
         if manifest['noindex'] and 'noindex' not in headers.get('X-Robots-Tag',''):raise ValueError(f'Missing noindex header: {path}')
-        if entry['key'] in commerce_build.POLICY_FILES and entry['key'].endswith('/index.html'):
+        if entry['key'] in PAGE_FILES and entry['key'].endswith('/index.html'):
             route='/'+entry['key'].removesuffix('index.html')
             status,headers,data=request(origin+route,auth)
             if status!=200 or sha256(data)!=entry['sha256'] or headers.get('Cache-Control')!=entry['cacheControl']:
-                raise ValueError(f'Policy route bytes/cache differ: {route}')
+                raise ValueError(f'Page route bytes/cache differ: {route}')
             status,headers,_=request(origin+route.rstrip('/')+'?x=1&x=2',auth)
             check_redirect(origin+route.rstrip('/'),status,headers.get('Location'),301,origin+route+'?x=1&x=2')
     for key,obj in manifest['images']['objects'].items():

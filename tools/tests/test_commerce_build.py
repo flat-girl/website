@@ -5,7 +5,7 @@ import tempfile
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import commerce_build as commerce
-from deploy_site import classify, file_manifest, validate_artifact, MUTABLE
+from deploy_site import classify, file_manifest, validate_artifact, MUTABLE, PAGE_FILES
 from image_plan import digest
 
 TOKEN = 'a' * 32
@@ -23,7 +23,7 @@ class CommerceBuildTests(unittest.TestCase):
         runtime = {k: settings[k] for k in commerce.FIELDS}
         runtime.update(signupEndpoint=signup['endpoint'], turnstileSiteKey=signup['siteKey'])
         self.html = '<script>window.__NUXT__.config={public:{' + ','.join(k + ':' + json.dumps(v) for k, v in runtime.items()) + '},app:{}}</script>'
-        for key in ['index.html', '200.html', '404.html', *commerce.POLICY_FILES]:
+        for key in ['index.html', '200.html', '404.html', *PAGE_FILES]:
             path = public / key
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(self.html if key.endswith('.html') else '[]')

@@ -14,10 +14,10 @@ for (const width of [375, 1280]) {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     page.on('console', msg => { if (/hydration/i.test(msg.text())) errors.push(msg.text()) })
-    await page.goto('/')
+    await page.goto('/?commerce=available')
     await expect(page.getByText('$60', { exact: true })).toBeVisible()
     await expect(page.getByText('327 of 500 remaining')).toBeVisible()
-    await expect(page.getByText('Free Shipping!', { exact: true })).toBeVisible()
+    await expect(page.getByText('Free Shipping', { exact: true })).toBeVisible()
     await expect(page.getByText(/Shop Pay/)).toHaveCount(0)
     await expect(page.getByLabel('Email address')).toHaveCount(0)
     expect(await page.evaluate(() => (window as any).__signupWidgets)).toBeUndefined()
@@ -42,9 +42,9 @@ for (const width of [375, 1280]) {
 }
 
 test('local FORCE_STOCK controls sold out, quantity and mock checkout', async ({ page }) => {
-  await page.goto('/?FORCE_STOCK=0')
+  await page.goto('/?commerce=available&FORCE_STOCK=0')
   await expect(page.getByRole('button', { name: 'Sold out', exact: true })).toBeDisabled()
-  await page.goto('/?commerce=sold-out&FORCE_STOCK=2')
+  await page.goto('/?FORCE_STOCK=2')
   await expect(page.getByText('Drop 2 - 2 of 500 Remaining', { exact: true })).toBeVisible()
   const plus = page.getByRole('button', { name: 'Increase quantity' })
   await plus.click()
@@ -169,7 +169,7 @@ for (const scenario of ['stock-changed', 'sales-closed']) {
 test('checkout timeout requires manual retry and preserves quantity', async ({ page }) => {
   await page.clock.install()
   await page.route('**/api/commerce/checkout?*', () => {})
-  await page.goto('/')
+  await page.goto('/?commerce=available')
   await page.getByRole('button', { name: 'Increase quantity' }).click()
   await page.getByRole('button', { name: 'Buy now', exact: true }).click()
   await page.clock.fastForward(15001)
@@ -188,7 +188,7 @@ test('all policy links work with direct loads and back navigation', async ({ pag
     await page.reload()
     await expect(page.getByText('Local policy draft — not yet published.')).toBeVisible()
     await page.getByRole('link', { name: 'Back to blanket' }).click()
-    await expect(page.getByRole('button', { name: 'Buy now', exact: true })).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'Sold out', exact: true })).toBeDisabled()
   }
 })
 

@@ -2,6 +2,10 @@
 
 Start with the [implementation roadmap](IMPLEMENTATION-PLAN.md).
 
+The approved [Flatspace integration plan](flatspace-integration-plan.md) covers
+private submissions, moderation, the published feed and opening participation.
+Start with [Flatspace M1 — storefront and submission dialog](flatspace-m1-plan.md).
+
 For ecommerce work, use the [Shopify integration plan](shopify-integration-plan.md).
 Its next session is local storefront UI with mocks, followed by separately scoped
 backend, signup, beta verification, domains, attribution, and launch sessions.

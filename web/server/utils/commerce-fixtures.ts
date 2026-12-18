@@ -1,5 +1,9 @@
 import type { ProductResponse } from '../../shared/types/commerce'
 
+export function fixtureScenario(scenario: unknown): string {
+  return String(scenario || 'sold-out')
+}
+
 export function fixtureProduct(scenario: string, updated = false, stockOverride?: number): ProductResponse {
   const soldOut = scenario === 'sold-out' || (updated && scenario === 'stock-changed')
   const quantity = soldOut ? 0 : scenario === 'low-stock' || (updated && scenario === 'quantity-changed') ? 2 : 327

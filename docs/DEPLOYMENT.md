@@ -337,13 +337,15 @@ The AWS, image and signup requirements still apply. Build/publish using the
 environment-specific commands above, skipping their commerce-token setup block.
 Restoring a verified waitlist artifact avoids rebuilding entirely.
 
-Only the five known `policies/<handle>/index.html` and `_payload.json` paths are
-publishable. HTML/payloads keep the existing mutable cache policy (browser
+The five known policy pages and Flatspace
+allow only `index.html` and `_payload.json` inside each page directory. Both
+Flatspace files must be nonempty in every storefront release, including rollback
+archives. HTML/payloads keep the existing mutable cache policy (browser
 revalidation; shared cache 60 seconds); hashed assets remain immutable. The router
-redirects extensionless policy links to a trailing slash with query values intact,
+redirects these extensionless links to a trailing slash with query values intact,
 rewrites that path to the generated index, and supports explicit index/payload
 requests. Beta authentication happens before redirects/rewrites and cache access.
-Unknown policy paths return 404. The verification command checks policy bytes,
+Unknown paths under these directories return 404. Verification checks page bytes,
 cache, canonical links and unauthenticated beta access on both hostnames.
 
 A rollback restores old bytes without deleting retained objects or changing

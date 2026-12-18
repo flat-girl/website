@@ -25,6 +25,7 @@ help:
 	  '' \
 	  '  make server       (run the local Nuxt dev server in this terminal)' \
 	  '  make server-down  (stop this checkout’s Nuxt dev server)' \
+	  '  make wordart      (rebuild both storefront titles)' \
 	  '  make cloud-preflight PROFILE=default' \
 	  '  make cloud-diff PROFILE=default STACK=access' \
 	  '  make cloud-deploy PROFILE=default STACK=access BOOTSTRAP=1' \
@@ -68,6 +69,10 @@ server-down:
 	@pids="$$($(dev_server_pids))"; \
 	if [ -n "$$pids" ]; then kill -TERM $$pids; \
 	else echo 'Dev server is already stopped.'; fi
+
+.PHONY: wordart
+wordart:
+	$(PYTHON) print/editor/wordart/build_title.py
 
 cloud-preflight:
 	$(PYTHON) tools/cloud.py preflight $(profile) --read-only

@@ -48,7 +48,7 @@ watch(state, async (next, previous) => {
   <main class="product-page">
     <h1>
       <span class="sr-only">{{ storefront.title }}</span>
-      <img :src="plushBlanketTitle" alt="" width="839" height="368">
+      <img :src="localAssetPath(plushBlanketTitle)" alt="" width="839" height="368">
     </h1>
     <SarahCarousel />
     <div class="description">
@@ -65,6 +65,7 @@ watch(state, async (next, previous) => {
       <button v-if="state === 'failed'" type="button" class="retry" @click="refresh()">Try again? 🥺👉👈</button>
       <noscript v-if="commerce">Enable JavaScript to check availability and buy a blanket.</noscript>
     </div>
+    <FlatspaceRow />
     <p class="parody-note">Flat Girl is an independent work of parody art. We are not affiliated with or endorsed by the makers of the original commercial.</p>
   </main>
 </template>

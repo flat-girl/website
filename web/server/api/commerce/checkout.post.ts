@@ -1,4 +1,4 @@
-import { fixtureProduct } from '../../utils/commerce-fixtures'
+import { fixtureProduct, fixtureScenario } from '../../utils/commerce-fixtures'
 import { previewStockOverride } from '../../../shared/utils/shopify'
 import { shopifySource, commerceResult } from '../../utils/commerce-source'
 
@@ -12,8 +12,7 @@ export default defineEventHandler(async event => {
     setResponseStatus(event, 201)
     return result
   })
-  const query = getQuery(event)
-  const scenario = String(query.scenario || 'available')
+  const scenario = fixtureScenario(getQuery(event).scenario)
   const body = await readBody(event)
   function error(status: number, code: string) {
     setResponseStatus(event, status)

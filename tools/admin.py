@@ -17,7 +17,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from aws_common import AWS, bucket, project
 from prepare_images import ROOT, write_json
-from deploy_site import file_manifest, digest, publish_files, lock
+from deploy_site import public_files as file_manifest, digest, publish_files, lock
 
 PARAMETER = '/flat-girl/admin/authorization-sha256'
 

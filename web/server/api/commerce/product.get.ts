@@ -1,4 +1,4 @@
-import { fixtureProduct } from '../../utils/commerce-fixtures'
+import { fixtureProduct, fixtureScenario } from '../../utils/commerce-fixtures'
 import { previewStockOverride } from '../../../shared/utils/shopify'
 import { shopifySource, commerceResult } from '../../utils/commerce-source'
 
@@ -9,7 +9,7 @@ export default defineEventHandler(async event => {
   const shopify = shopifySource(event, stockOverride)
   if (shopify) return commerceResult(event, () => shopify.readProduct())
   const query = getQuery(event)
-  const scenario = String(query.scenario || 'available')
+  const scenario = fixtureScenario(query.scenario)
   if (scenario === 'slow') await new Promise(resolve => setTimeout(resolve, 2000))
   if (scenario === 'timeout') await new Promise(resolve => setTimeout(resolve, 12000))
   if (scenario === 'error') {

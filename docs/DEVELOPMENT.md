@@ -160,6 +160,23 @@ and commit the manifest diff; never commit raw/processed image directories.
 Keep old published variants for rollback. [Shared image commands](IMAGES.md)
 now provide conditional CDN uploads and verified URL receipts.
 
+### Storefront WordArt
+
+Edit the [Flatspace](../web/wordart/flatspace-title.svg) or
+[plush blanket](../web/wordart/plush-blanket-title.svg) template. Change
+`data-text` for the wording and `data-wordart` for the
+[preset](../print/editor/wordart/on_demand.py). The Flatspace tagline is a
+regular SVG `<text>` element. Keep the `<title>` and page labels in sync with
+copy changes. Each image fits its existing box, so adjust its width, height,
+or position in the template if needed.
+
+From the repository root, run `make wordart` to rebuild both titles.
+Preview the generated SVGs in [web/app/assets/images](../web/app/assets/images/)
+or on the running storefront. Commit the template and its generated SVG together.
+
+On a fresh checkout, install Google Chrome and the usual project tools, then
+run `npm ci --prefix web` and `print/editor/wordart/setup-wordart.sh` once.
+
 ## Checks
 
 ```sh
@@ -203,7 +220,8 @@ make site-publish PROFILE=flat-girl-beta SITE_ENV=beta DRY_RUN=1
 npm run dev --prefix web
 ```
 
-Open `http://localhost:3000/`. With `FLAT_GIRL_COMMERCE_SOURCE=local` (the default), no Shopify token is needed.
+Open `http://localhost:3000/`. With `FLAT_GIRL_COMMERCE_SOURCE=local` (the default), Drop 2 shows 0 of 500 remaining and no Shopify token is needed.
+Use [the in-stock preview](http://localhost:3000/?commerce=available) to test purchasing.
 Checkout opens a clearly labeled local mock page; no cart, order, payment or email
 is created. The `shopify` setting below reads real store data and creates a real
 Shopify cart only when Buy now is clicked.
@@ -226,8 +244,8 @@ with the `local` source. Shopify mode ignores them:
 
 | Scenarios | Behavior |
 | --- | --- |
-| `available` (default), `low-stock`, `unknown-stock` | 327 available, 2 available, or no exact inventory count |
-| `waitlist`, `closed`, `sold-out` | Launch form, sales-closed launch form, sold-out form |
+| `available`, `low-stock`, `unknown-stock` | 327 available, 2 available, or no exact inventory count |
+| `waitlist`, `closed`, `sold-out` (default) | Launch form, sales-closed launch form, sold-out form |
 | `slow`, `timeout`, `error`, `malformed` | Delayed loading, read timeout, service failure, malformed product |
 | `checkout-slow`, `checkout-timeout`, `checkout-error`, `rate-limited`, `unsafe-checkout` | Pending/timeout/retry behavior; unsafe URL cannot leave localhost |
 | `price-changed`, `quantity-changed`, `stock-changed`, `sales-closed` | Checkout conflict refreshes price to $64, stock to 2, sold out, or closed sales |
@@ -267,9 +285,10 @@ An explicit commerce build needs `FLAT_GIRL_STOREFRONT_MODE=commerce` and
 unset: static hosting calls Shopify directly. Published sold-out states use the same signup request and endpoint as the
 launch form (beta list 10, production list 9 after the signup-stack rollout). Policies fetch after mounting;
 without JavaScript, their page shell explains the requirement. Generation
-prerenders all five policy routes. The publisher accepts only their HTML/payload
-paths; the edge router serves their index documents after beta authentication.
-The routing change must be deployed with the beta stack before publication. No backend routes are deployed by Nuxt generation.
+prerenders all five policy routes and [Flatspace](plans/flatspace-m1-plan.md).
+Only their HTML and payload files are publishable inside those directories.
+The edge router serves their index documents after beta authentication.
+Nuxt generation produces static files only.
 
 For static browser validation while dev uses port 3000, run the following
 **test-only builds**, whose network responses are intercepted by Playwright:

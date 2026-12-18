@@ -83,7 +83,7 @@ export default defineNuxtConfig({
   nitro: {
     // Local API mocks run in dev; deployments contain only static assets.
     preset: 'static',
-    prerender: { crawlLinks: false, failOnError: true, routes: ['/', ...policyLinks.map(p => `/policies/${p.handle}/`)] },
+    prerender: { crawlLinks: false, failOnError: true, routes: ['/', '/flatspace/', ...policyLinks.map(p => `/policies/${p.handle}/`)] },
   },
   hooks: {
     'nitro:config'(config) {

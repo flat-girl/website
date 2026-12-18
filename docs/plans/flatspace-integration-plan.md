@@ -1,6 +1,6 @@
 # Flatspace integration plan
 
-**Approved December 17, 2026 · Ready for [M1 implementation](flatspace-m1-plan.md)**
+**Approved December 17, 2026 · [M1](flatspace-m1-plan.md) steps 1 and 2 implemented locally**
 
 Flatspace is a curated wall of funny Flat Girl photos. Each post pairs one image
 with a caption of up to 128 characters and a playful rating out of five.
@@ -12,8 +12,8 @@ detailed plan before planning the next milestone.
 
 ## What people experience
 
-- **On the landing page**, the **FLATSPACE** heading in “Red Blue” WordArt
-  sits above a horizontally scrollable row below purchase or signup. Visitors
+- **On the landing page**, the lowercase **flatspace** logo and “a place for
+  flat girl” sit above a horizontally scrollable row below purchase or signup. Visitors
   see the first N posts and can open the full wall or submit a photo.
 - **At `/flatspace/`**, visitors land on Flat Girl's old-school Myspace profile.
   Picture a profile photo and mood, an About Me blurb, a fictional Top 8 and
@@ -90,7 +90,7 @@ quality, memory use and processing time on phones during M2.
 | Stage | Behavior |
 | --- | --- |
 | Select | Allow a source photo up to 20 MiB on the device. Check pixel dimensions before a full decode to avoid exhausting memory on unusually large photos. |
-| Prepare | Preserve orientation and aspect ratio. Shrink the longest edge to at most 2,048 px without enlarging smaller images. Encode as WebP or JPEG and preview the result. |
+| Prepare | Preserve orientation and aspect ratio. Honor the source color profile and tone-map HDR to SDR sRGB before stripping metadata. Shrink the longest edge to at most 2,048 px without enlarging smaller images. Encode as WebP or JPEG and preview the result. |
 | Upload | Send only the prepared image. Enforce a 2 MiB maximum at upload time. If necessary, reduce quality or dimensions locally before sending. |
 | Validate | Independently check bytes, actual file type and decoded dimensions on the server. Re-encode previews and public variants without location metadata. Bind approval to the exact validated image. |
 
@@ -185,5 +185,5 @@ rollout is prepared. No rollout has been scheduled or executed.
 - **M3** allows moderators to edit captions while preserving the submitted
   picture, score and icon.
 
-**Next handoff** — Gather the [M1 test assets](flatspace-m1-plan.md#0-gather-the-assets)
-and build the storefront experience.
+**Next handoff** — Finish the [landing row and profile](flatspace-m1-plan.md#3-build-the-two-reading-experiences)
+using the shared sample feed.

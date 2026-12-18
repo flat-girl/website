@@ -36,6 +36,23 @@ def fixture(root):
     write_json(root/'images/recipes.json',dict(widths=[20,40],quality=85,fullQuality=90))
 
 class DeploymentTests(unittest.TestCase):
+    def test_flatspace_page_and_payload_publish_together_before_home(self):
+        with tempfile.TemporaryDirectory() as d:
+            public=Path(d)
+            (public/'index.html').write_text('home')
+            with self.assertRaisesRegex(ValueError,'Missing Flatspace'):
+                file_manifest(public)
+            (public/'flatspace').mkdir()
+            (public/'flatspace/index.html').write_text('Flatspace')
+            with self.assertRaisesRegex(ValueError,'Missing Flatspace'):
+                file_manifest(public)
+            (public/'flatspace/_payload.json').write_text('[]')
+            files=file_manifest(public)
+            self.assertEqual([f['key'] for f in files],['flatspace/_payload.json','flatspace/index.html','index.html'])
+            self.assertTrue(all(f['cacheControl']==classify('index.html')['cacheControl'] for f in files))
+            for key in ['flatspace/other.json','flatspace/post/index.html','flatspace/../index.html']:
+                with self.assertRaises(ValueError):classify(key)
+
     def test_favicon_remote_render_png_content_type_and_receipt_without_sources(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
             root = Path(d)
@@ -161,7 +178,8 @@ class DeploymentTests(unittest.TestCase):
     def test_publication_order_and_failed_asset_stops_html(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);public=root/'public';(public/'_nuxt/builds').mkdir(parents=True)
-            for key in ['index.html','_payload.json','_nuxt/app.js','_nuxt/builds/latest.json','build.json']:(public/key).write_text(key)
+            (public/'flatspace').mkdir()
+            for key in ['index.html','_payload.json','flatspace/index.html','flatspace/_payload.json','_nuxt/app.js','_nuxt/builds/latest.json','build.json']:(public/key).write_text(key)
             files=file_manifest(public)
             self.assertLess([x['key'] for x in files].index('_nuxt/app.js'),[x['key'] for x in files].index('index.html'))
             self.assertGreater([x['key'] for x in files].index('build.json'),[x['key'] for x in files].index('index.html'))
@@ -191,7 +209,11 @@ class DeploymentTests(unittest.TestCase):
     def test_archived_rollback_restores_exact_bytes_and_rejects_wrong_destination(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);release=root/'.deploy/releases/beta/release-one';public=release/'public';public.mkdir(parents=True)
-            (public/'index.html').write_text('old exact page');files=file_manifest(public)
+            (public/'index.html').write_text('old exact page')
+            (public/'flatspace').mkdir()
+            (public/'flatspace/index.html').write_text('Flatspace')
+            (public/'flatspace/_payload.json').write_text('[]')
+            files=file_manifest(public)
             manifest=dict(release='release-one',environment='beta',account=FakeAWS.p['account'],files=files,artifactDigest=digest(files),imageOrigin='https://example.cloudfront.net',images={'origin':'https://example.cloudfront.net'})
             write_json(release/'manifest.json',manifest)
             self.assertEqual(validate_artifact(release,'beta',FakeAWS.p),manifest)
