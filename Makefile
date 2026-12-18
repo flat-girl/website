@@ -23,7 +23,7 @@ help:
 	@printf '%s\n' \
 	  'Run from the repository root. AWS targets require PROFILE explicitly.' \
 	  '' \
-	  '  make server       (run the local Nuxt dev server in this terminal)' \
+	  '  make server       (run Nuxt on localhost and the LAN in this terminal)' \
 	  '  make server-down  (stop this checkout’s Nuxt dev server)' \
 	  '  make wordart      (rebuild both storefront titles)' \
 	  '  make cloud-preflight PROFILE=default' \
@@ -63,7 +63,7 @@ dev_server_pids = ps -Ao pid=,command= | awk -v cli=$(call quote,$(CURDIR)/web/n
 
 server:
 	@if [ -n "$$($(dev_server_pids))" ]; then echo 'Dev server is already running.'; \
-	else cd web && exec npm run dev -- --host 127.0.0.1; fi
+	else cd web && exec npm run dev; fi
 
 server-down:
 	@pids="$$($(dev_server_pids))"; \

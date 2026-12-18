@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { FlatspacePost } from '~/utils/flatspace'
 
-const props = defineProps<{ post: FlatspacePost }>()
+// The submission preview can appear before the visitor picks a score.
+type CardPost = Omit<FlatspacePost, 'score'> & { score: FlatspacePost['score'] | undefined }
+const props = defineProps<{ post: CardPost; preview?: boolean }>()
+const emit = defineEmits<{ load: []; error: [] }>()
 const photo = ref<HTMLImageElement>()
 const failed = ref(false)
 watch(() => props.post.picture, () => { failed.value = false })
@@ -14,11 +17,12 @@ onMounted(() => {
 <template>
   <figure>
     <p v-if="failed" class="missing">Photo unavailable</p>
-    <img v-else ref="photo" class="picture" :src="localAssetPath(post.picture)" alt="" width="720" height="960"
-      loading="lazy" @error="failed = true">
-    <figcaption>
+    <img v-else ref="photo" class="picture" :src="localAssetPath(post.picture)" width="720" height="960"
+      :alt="preview ? 'Your photo preview' : ''" :loading="preview ? 'eager' : 'lazy'"
+      @load="emit('load')" @error="failed = true; emit('error')">
+    <figcaption v-if="post.caption || post.score">
       {{ post.caption }}
-      <FlatspaceRating :icon-id="post.iconId" :score="post.score" />
+      <FlatspaceRating v-if="post.score" :icon-id="post.iconId" :score="post.score" />
     </figcaption>
   </figure>
 </template>

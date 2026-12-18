@@ -29,10 +29,15 @@ From the repository root:
 ```sh
 npm ci --prefix web
 uv sync --locked --project tools
-npm run dev --prefix web
+make server
 ```
 
-Open the localhost URL printed by Nuxt. Both dev and generate prepare images
+Open the **Local** URL on your computer. To test on a phone, connect it to the
+same Wi-Fi and open the **Network** URL printed by Nuxt. The dev server listens
+on all IPv4 interfaces, so use a trusted network. Stop it with Ctrl+C or
+`make server-down`.
+
+Both dev and generate prepare images
 automatically. Development opens the purchase page; it uses mocks unless the shared Shopify source switch below is enabled. Open `/?commerce=waitlist` for
 the launch form or `/?commerce=sold-out` for the sold-out form; both post to a
 local mock at `/api/subscribe`. The form uses the same markup,
@@ -181,12 +186,16 @@ run `npm ci --prefix web` and `print/editor/wordart/setup-wordart.sh` once.
 
 Edit the profile, sample posts and landing limit in
 [flatspace.ts](../web/app/content/flatspace.ts). The landing row and
-[`/flatspace/`](../web/app/pages/flatspace.vue) share a local photo preview.
-Selected photos stay in the browser.
+[`/flatspace/`](../web/app/pages/flatspace.vue) share the **Post a photo**
+dialog. Choose one photo up to 20 MiB, add a caption of up to 128 characters,
+choose an icon and a score, then select **Simulate submission**. The photo
+and caption stay in the browser. The wall stays unchanged.
 
 In development, append `?flatspace=empty`, `?flatspace=error` or `?flatspace=slow`
 to either page to try an empty feed, a failed load with retry on the wall,
-or a two-second delay. Run the browser checks from the repository root with
+or a two-second delay. With `?flatspace=submit-error`, the first valid
+submission in each dialog fails. Retry uses a fresh Turnstile token and
+keeps the entry intact. Run the browser checks from the repository root with
 `FLAT_GIRL_COMMERCE_SOURCE=local npm run test:flatspace:dev --prefix web`.
 
 ## Checks

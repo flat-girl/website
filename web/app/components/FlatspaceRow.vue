@@ -79,7 +79,8 @@ h2 img { width: 18rem; margin-inline: auto; }
   display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory;
   scrollbar-width: none; overscroll-behavior-x: contain;
 }
-.posts > figure { flex: 0 0 100%; scroll-snap-align: start; }
+/* Keep the first snap point at zero even before the global figure reset loads. */
+.posts > figure { margin: 0; flex: 0 0 100%; scroll-snap-align: start; }
 @media (prefers-reduced-motion: no-preference) { .posts { scroll-behavior: smooth; } }
 button {
   position: absolute; top: 42%; transform: translateY(-50%); left: 0;

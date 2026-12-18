@@ -32,7 +32,7 @@ useHead({
         <section aria-labelledby="profile-name">
           <div class="profile-header">
             <h2 id="profile-name">{{ profile.name }}</h2>
-            <button class="shortcut" type="button" aria-haspopup="dialog" :disabled="!composer" @click="composer?.open()">Post a photo</button>
+            <button class="shortcut" type="button" aria-haspopup="dialog" :disabled="!composer" @click="composer?.open($event)">Post a photo</button>
           </div>
           <div class="profile">
             <img v-if="portrait" :src="portrait.src" :srcset="portrait.srcset" sizes="144px" width="144" height="144" alt="">

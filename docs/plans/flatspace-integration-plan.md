@@ -1,6 +1,6 @@
 # Flatspace integration plan
 
-**Approved December 17, 2026 · [M1](flatspace-m1-plan.md) steps 1–3 implemented locally**
+**Approved December 17, 2026 · [M1](flatspace-m1-plan.md) steps 1–4 implemented locally**
 
 Flatspace is a curated wall of funny Flat Girl photos. Each post pairs one image
 with a caption of up to 128 characters and a playful rating out of five.
@@ -185,6 +185,5 @@ rollout is prepared. No rollout has been scheduled or executed.
 - **M3** allows moderators to edit captions while preserving the submitted
   picture, score and icon.
 
-**Next handoff** — Extend the shared photo preview into the
-[submission dialog](flatspace-m1-plan.md#4-build-one-submission-dialog)
-with captions, ratings, Turnstile and simulated submission.
+**Next handoff** — [Verify the M1 walkthrough](flatspace-m1-plan.md#5-verify-the-walkthrough)
+across the storefront states and the generated site.

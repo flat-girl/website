@@ -26,6 +26,7 @@
     "test:commerce:service": "playwright test --config playwright.service.config.ts"
   },
   "dependencies": {
+    "jscolorengine": "1.7.3",
     "nuxt": "4.6.4",
     "parse5": "8.0.0",
     "vue": "3.5.44",

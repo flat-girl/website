@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { loadTurnstile, type TurnstileApi } from '~/utils/turnstile'
-
 const props = withDefaults(defineProps<{
   title: string
   description: string
@@ -15,60 +13,16 @@ const props = withDefaults(defineProps<{
 }>(), { extraFields: () => ({}), enabled: true, unavailableMessage: 'Signup is currently unavailable.' })
 const email = ref('')
 const website = ref('')
-const token = ref('')
+const { challenge, token, verificationMessage, verificationFailed, verify, clearVerification } =
+  useTurnstile(props.siteKey, 'subscribe')
 const mounted = ref(false)
 const busy = ref(false)
 const accepted = ref(false)
 const message = ref('')
-const verificationMessage = ref('')
-const verificationFailed = ref(false)
-const challenge = ref<HTMLElement>()
 const success = ref<HTMLElement>()
-let turnstile: TurnstileApi | undefined
-let widgetId: string | undefined
-let attempt = 0
 let controller: AbortController | undefined
 
 watch(email, () => { message.value = '' })
-
-function verificationError(text = 'Verification could not finish. Please try again.') {
-  token.value = ''
-  verificationFailed.value = true
-  verificationMessage.value = text
-}
-
-async function verify() {
-  const current = ++attempt
-  token.value = ''
-  verificationFailed.value = false
-  verificationMessage.value = current === 1 ? 'Checking for bots...' : ''
-  if (widgetId !== undefined) turnstile?.remove(widgetId)
-  widgetId = undefined
-  try {
-    turnstile = await loadTurnstile()
-    if (!mounted.value || current !== attempt || !challenge.value) return
-    const active = () => mounted.value && current === attempt && !accepted.value
-    widgetId = turnstile.render(challenge.value, {
-      sitekey: props.siteKey, action: 'subscribe', theme: 'light',
-      size: 'compact', appearance: 'interaction-only', retry: 'never',
-      'response-field': false, 'refresh-expired': 'manual', 'refresh-timeout': 'manual',
-      callback: value => {
-        if (!active()) return
-        token.value = value
-        verificationFailed.value = false
-        verificationMessage.value = ''
-      },
-      'error-callback': () => { if (active()) verificationError() },
-      'expired-callback': () => { if (active()) verificationError('Verification expired, if you could do it again.') },
-      'timeout-callback': () => { if (active()) verificationError() },
-      'before-interactive-callback': () => { if (active()) verificationMessage.value = 'Verify you\'re not a bot.' },
-      'after-interactive-callback': () => {},
-    })
-    if (widgetId === undefined) throw new Error('Verification unavailable')
-  } catch {
-    if (mounted.value && current === attempt) verificationError('Verification could not load. Check your connection and try again.')
-  }
-}
 
 async function submit() {
   if (!props.enabled || !mounted.value || busy.value || accepted.value || !token.value) return
@@ -76,7 +30,7 @@ async function submit() {
   busy.value = true
   message.value = ''
   const submittedToken = token.value
-  token.value = ''
+  clearVerification()
   const request = new AbortController()
   controller = request
   const timer = window.setTimeout(() => request.abort(), 18000)
@@ -98,9 +52,6 @@ async function submit() {
     if (!mounted.value) return
     accepted.value = true
     email.value = ''
-    ++attempt
-    if (widgetId !== undefined) turnstile?.remove(widgetId)
-    widgetId = undefined
     await nextTick()
     success.value?.focus()
   } catch {
@@ -109,11 +60,9 @@ async function submit() {
     retry = true
   } finally {
     window.clearTimeout(timer)
-    token.value = ''
     busy.value = false
     if (controller === request) controller = undefined
   }
-  // Start the new widget after finally clears the consumed token, avoiding a callback race.
   if (retry && mounted.value) void verify()
 }
 
@@ -123,9 +72,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   mounted.value = false
-  ++attempt
   controller?.abort()
-  if (widgetId !== undefined) turnstile?.remove(widgetId)
 })
 </script>
 

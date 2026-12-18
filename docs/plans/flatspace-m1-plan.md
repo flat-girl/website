@@ -1,6 +1,6 @@
 # Flatspace M1 — storefront and submission dialog
 
-**December 17, 2026 · Steps 1–3 implemented locally · Step 4 next**
+**December 17, 2026 · Steps 1–4 implemented locally · Step 5 next**
 
 M1 adds Flatspace directly to the storefront. Start on the product page,
 scroll through the first N posts, visit Flat Girl's profile and try submitting
@@ -29,6 +29,11 @@ are 720 × 960 WebP files without embedded metadata.
 The holiday JPEG and the earlier PNG both carry a Display P3/PQ profile.
 The web copy uses the JPEG converted to sRGB with ColorSync before WebP
 encoding. Stripping the profile first made the photo look dark and gray.
+The [dialog preview](../../web/app/utils/flatspacePreview.ts) uses the embedded
+Apple Display P3/PQ adaptive gain curve to create a local sRGB preview up to
+960 px on its longest edge. The original file stays intact. The development
+suite compares the holiday PNG against the wall copy when the original is
+available in `.local/flatspace/posts/`.
 
 Support these three icons on sample cards. Keep the existing nine choices
 in the submission picker. All supplied photos are portrait. Use separate test
@@ -118,11 +123,12 @@ details as content so visitors never encounter dead message or friend buttons.
 The generated site and isolated CDN fixture passed the desktop and phone
 checks. The [development tests](../../web/tests/dev/flatspace.spec.ts) cover
 slow, empty and failed feeds, retry and preserving signup input. Both pages
-open the same [local photo preview](../../web/app/components/flatspace/PostPhoto.vue).
+use the same [Post a photo button](../../web/app/components/flatspace/PostPhoto.vue).
 
 ## 4. Build one submission dialog
 
-Extend the local photo preview. Follow the native dialog and focus restoration patterns in
+The [submission dialog](../../web/app/components/flatspace/SubmissionDialog.vue)
+uses the native dialog and focus restoration patterns in
 [PhotoViewer.vue](../../web/app/components/PhotoViewer.vue) and
 [SarahCarousel.vue](../../web/app/components/SarahCarousel.vue). Both entry
 points open the same form. Keep focus inside it, allow Escape and an explicit
@@ -154,6 +160,11 @@ moving the page. Let the dialog scroll on short screens.
    and offer retry. On success, announce “Preview only — this would go to
    moderation. Nothing was uploaded.” Close and reopen with a clean form.
    Cancel outstanding work on close so a late result cannot affect a new form.
+
+The dialog and email signup use [separate instances of the Turnstile composable](../../web/app/composables/useTurnstile.ts).
+The crown is selected initially. Visitors choose a score explicitly.
+The [development scenarios](../DEVELOPMENT.md#flatspace) include a failed
+submission and retry. Resizing, server verification and private storage remain in M2.
 
 ## 5. Verify the walkthrough
 
