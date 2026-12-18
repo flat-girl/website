@@ -177,6 +177,18 @@ or on the running storefront. Commit the template and its generated SVG together
 On a fresh checkout, install Google Chrome and the usual project tools, then
 run `npm ci --prefix web` and `print/editor/wordart/setup-wordart.sh` once.
 
+### Flatspace
+
+Edit the profile, sample posts and landing limit in
+[flatspace.ts](../web/app/content/flatspace.ts). The landing row and
+[`/flatspace/`](../web/app/pages/flatspace.vue) share a local photo preview.
+Selected photos stay in the browser.
+
+In development, append `?flatspace=empty`, `?flatspace=error` or `?flatspace=slow`
+to either page to try an empty feed, a failed load with retry on the wall,
+or a two-second delay. Run the browser checks from the repository root with
+`FLAT_GIRL_COMMERCE_SOURCE=local npm run test:flatspace:dev --prefix web`.
+
 ## Checks
 
 ```sh

@@ -21,6 +21,7 @@
     "pretypecheck": "npm run images:prepare",
     "typecheck": "nuxt typecheck",
     "test:e2e": "playwright test",
+    "test:flatspace:dev": "playwright test --config playwright.dev.config.ts flatspace.spec.ts",
     "test:commerce:dev": "playwright test --config playwright.dev.config.ts commerce.spec.ts",
     "test:commerce:service": "playwright test --config playwright.service.config.ts"
   },

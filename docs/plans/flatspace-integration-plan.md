@@ -1,6 +1,6 @@
 # Flatspace integration plan
 
-**Approved December 17, 2026 · [M1](flatspace-m1-plan.md) steps 1 and 2 implemented locally**
+**Approved December 17, 2026 · [M1](flatspace-m1-plan.md) steps 1–3 implemented locally**
 
 Flatspace is a curated wall of funny Flat Girl photos. Each post pairs one image
 with a caption of up to 128 characters and a playful rating out of five.
@@ -13,8 +13,8 @@ detailed plan before planning the next milestone.
 ## What people experience
 
 - **On the landing page**, the lowercase **flatspace** logo and “a place for
-  flat girl” sit above a horizontally scrollable row below purchase or signup. Visitors
-  see the first N posts and can open the full wall or submit a photo.
+  flat girl” sit above a carousel below purchase or signup. Visitors browse the
+  first N posts one at a time and can open the full wall or submit a photo.
 - **At `/flatspace/`**, visitors land on Flat Girl's old-school Myspace profile.
   Picture a profile photo and mood, an About Me blurb, a fictional Top 8 and
   absurd bulletins beside a wall of real submissions. The team writes the
@@ -185,5 +185,6 @@ rollout is prepared. No rollout has been scheduled or executed.
 - **M3** allows moderators to edit captions while preserving the submitted
   picture, score and icon.
 
-**Next handoff** — Finish the [landing row and profile](flatspace-m1-plan.md#3-build-the-two-reading-experiences)
-using the shared sample feed.
+**Next handoff** — Extend the shared photo preview into the
+[submission dialog](flatspace-m1-plan.md#4-build-one-submission-dialog)
+with captions, ratings, Turnstile and simulated submission.

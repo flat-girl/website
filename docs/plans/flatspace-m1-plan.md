@@ -1,6 +1,6 @@
 # Flatspace M1 — storefront and submission dialog
 
-**December 17, 2026 · Steps 1 and 2 implemented locally · Step 3 next**
+**December 17, 2026 · Steps 1–3 implemented locally · Step 4 next**
 
 M1 adds Flatspace directly to the storefront. Start on the product page,
 scroll through the first N posts, visit Flat Girl's profile and try submitting
@@ -34,8 +34,8 @@ Support these three icons on sample cards. Keep the existing nine choices
 in the submission picker. All supplied photos are portrait. Use separate test
 cases for landscape layout, the one-couch rating and the 128-character boundary.
 
-The profile currently uses `sarah-icon`. Gather the fictional Top 8 thumbnails
-for step 3. The [flatspace heading](../../web/app/assets/images/flatspace-title.svg)
+The profile uses `sarah-icon` and a [Top 8 sprite sheet](../../web/app/assets/flatspace/top-eight.webp).
+The [flatspace heading](../../web/app/assets/images/flatspace-title.svg)
 uses the print editor's [Red Blue preset](../../print/editor/wordart/on_demand.py)
 and [existing renderer](../../print/editor/wordart/render-wordart.cjs). It
 embeds a transparent lossless WebP in an SVG, matching the
@@ -45,7 +45,7 @@ embeds a transparent lossless WebP in an SVG, matching the
 
 The [landing section](../../web/app/components/FlatspaceRow.vue) sits between
 commerce and the parody note. Its heading and link lead to the
-[profile shell](../../web/app/pages/flatspace.vue). [Nuxt](../../web/nuxt.config.ts)
+[profile](../../web/app/pages/flatspace.vue). [Nuxt](../../web/nuxt.config.ts)
 generates `/flatspace/` and its payload. The [edge router](../../cloud/aws/lambda/edge-router.cjs)
 and [release tooling](../../tools/deploy_site.py) support both files.
 
@@ -92,10 +92,10 @@ readers. A failed photo keeps its caption, rating and a readable fallback.
 
 **Landing page** — Center the lowercase **flatspace** logo in “Red Blue” WordArt
 with “a place for flat girl” underneath. Place the logo
-directly above the horizontally scrollable row in the existing 40rem product
-column. Give the row visible keyboard-operable navigation when it overflows.
-Provide “Visit Flatspace” and “Post a photo” actions. Let the layout
-determine how many cards fit at once.
+directly above the carousel in the existing 40rem product column. Show one
+post at a time at every screen width, with keyboard-operable arrows and
+horizontal swiping. Pair a silver and blue “Visit Flatspace” link with the
+gold “Post a photo” button.
 The first purchase or signup action stays above the section and works while
 posts load. Hide the selection when empty or unavailable.
 
@@ -115,9 +115,14 @@ jump to the wall past the fictional sections. Keep all eight friends accessible.
 Use actual links for navigation, including a return to the shop. Keep fictional
 details as content so visitors never encounter dead message or friend buttons.
 
+The generated site and isolated CDN fixture passed the desktop and phone
+checks. The [development tests](../../web/tests/dev/flatspace.spec.ts) cover
+slow, empty and failed feeds, retry and preserving signup input. Both pages
+open the same [local photo preview](../../web/app/components/flatspace/PostPhoto.vue).
+
 ## 4. Build one submission dialog
 
-Follow the native dialog and focus restoration patterns in
+Extend the local photo preview. Follow the native dialog and focus restoration patterns in
 [PhotoViewer.vue](../../web/app/components/PhotoViewer.vue) and
 [SarahCarousel.vue](../../web/app/components/SarahCarousel.vue). Both entry
 points open the same form. Keep focus inside it, allow Escape and an explicit
@@ -152,11 +157,9 @@ moving the page. Let the dialog scroll on short screens.
 
 ## 5. Verify the walkthrough
 
-Add `web/tests/dev/flatspace.spec.ts` to the existing development Playwright
-suite and a `test:flatspace:dev` script in [web/package.json](../../web/package.json)
-using `playwright test --config playwright.dev.config.ts flatspace.spec.ts`.
-Use the existing local-commerce guard and Turnstile stub. Document these
-development scenarios in [Development](../DEVELOPMENT.md) during implementation.
+Extend the [development suite](../../web/tests/dev/flatspace.spec.ts) with the
+submission cases below. Use the existing local-commerce guard and Turnstile
+stub. Keep the [local scenarios](../DEVELOPMENT.md#flatspace) in sync.
 
 | Local scenario | Expected result |
 | --- | --- |
@@ -182,7 +185,7 @@ and payload while unrelated paths keep their existing behavior.
 
 Run from the repository root with the [local prerequisites](../DEVELOPMENT.md#run-locally).
 Use local commerce for the development tests and a separate port for the
-generated preview. The Flatspace test command is added in this milestone.
+generated preview.
 
 ```sh
 npm run typecheck --prefix web

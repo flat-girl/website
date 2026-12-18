@@ -67,7 +67,7 @@ for (const width of [375, 1280]) {
     await page.getByRole('button', { name: 'Next', exact: true }).click()
     await expect(front).toBeVisible()
     await expect(carousel.getByRole('status')).toHaveText('1 of 10')
-    await page.getByRole('button', { name: 'Previous' }).click()
+    await carousel.getByRole('button', { name: 'Previous', exact: true }).click()
     await expect(page.getByAltText(photoNames[9]!)).toBeVisible()
     await expect(carousel.getByRole('status')).toHaveText('10 of 10')
     await page.getByRole('link', { name: /View full size.*FlatGirl ShootA Outside02/ }).click()

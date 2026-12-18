@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="no-sun" width="960" height="132" viewBox="0 0 320 44" shape-rendering="crispEdges">
+  <style>
+    #no-sun:target #profile, #no-sun:not(:target) #banner { display: none }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#6bb6fa"/><stop offset="1" stop-color="#e5f9ff"/>
+    </linearGradient>
+    <g id="cloud">
+      <path fill="#f9fdff" d="M0 15v-3h4V9h5V7h7V4h3V1h3V0h9v1h4v3h3v5h7v1h3v3h5v2z"/>
+      <path fill="#d1e6fc" d="M0 15v-2h9v1h8v-2h9v1h7v-3h3V8h2v2h6v2h4v1h5v2z"/>
+    </g>
+    <g id="spark" fill="white">
+      <path d="M0 3h2V2h1V0h1v2h1v1h2v1H5v1H4v2H3V5H2V4H0z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h320v44H0z"/>
+  <g id="banner" transform="translate(60 0) scale(.5)">
+    <use href="#cloud" x="-22" y="51"/>
+    <use href="#cloud" transform="translate(32 26) scale(.7)"/>
+    <use href="#cloud" x="67" y="62"/>
+    <use href="#cloud" transform="translate(79 34) scale(.65)"/>
+    <use href="#cloud" x="126" y="80"/>
+    <use href="#cloud" transform="translate(205 76) scale(.75)"/>
+    <use href="#cloud" x="286" y="53"/>
+    <use href="#cloud" transform="translate(304 20) scale(.7)"/>
+    <use href="#cloud" x="352" y="65"/>
+    <use href="#cloud" transform="translate(380 32) scale(.65)"/>
+    <use href="#spark" x="15" y="16"/>
+    <use href="#spark" x="49" y="55"/>
+    <use href="#spark" x="80" y="6"/>
+    <use href="#spark" x="101" y="17"/>
+    <use href="#spark" x="111" y="49"/>
+    <use href="#spark" x="157" y="3"/>
+    <use href="#spark" x="254" y="3"/>
+    <use href="#spark" x="291" y="33"/>
+    <use href="#spark" x="301" y="8"/>
+    <use href="#spark" x="343" y="46"/>
+    <use href="#spark" x="369" y="11"/>
+    <path fill="white" d="M28 43h2v2h-2zM56 8h2v2h-2zM74 31h2v2h-2zM96 22h2v2h-2zM110 9h2v2h-2zM132 5h2v2h-2zM191 8h2v2h-2zM231 4h2v2h-2zM291 16h2v2h-2zM298 44h2v2h-2zM328 8h2v2h-2zM361 27h2v2h-2zM388 57h2v2h-2z"/>
+  </g>
+  <g id="profile">
+    <use href="#cloud" x="-31" y="28"/>
+    <use href="#cloud" transform="translate(94 22) scale(.7)"/>
+    <use href="#cloud" x="132" y="35"/>
+    <use href="#cloud" transform="translate(203 16) scale(.75)"/>
+    <use href="#spark" x="77" y="5"/><use href="#spark" x="168" y="16"/>
+    <use href="#spark" x="194" y="3"/><use href="#spark" x="237" y="32"/>
+    <use href="#spark" x="299" y="9"/>
+    <path fill="white" d="M6 6h1v1H6zM114 9h1v1h-1zM131 18h1v1h-1zM156 5h1v1h-1zM184 31h1v1h-1zM219 8h1v1h-1zM255 11h1v1h-1zM306 22h1v1h-1z"/>
+    <g transform="translate(274 21)">
+      <path fill="#fef9ac" d="M-1-18h2v5h-2zM-1 13h2v5h-2zM-18-1h5v2h-5zM13-1h5v2h-5zM-13-13h3v2h2v2h-3v-2h-2zM13-13h-3v2H8v2h3v-2h2zM-13 13h3v-2h2V9h-3v2h-2zM13 13h-3v-2H8V9h3v2h2z"/>
+      <path fill="#ffad24" d="M-5-11H5v1h2v2h2v2h2V6H9v2H7v2H5v1H-5v-1h-2V8h-2V6h-2V-6h2v-2h2v-2h2z"/>
+      <path fill="#ffec51" d="M-5-10H5v1h2v2h2v2h1V4H8v2H6v2H4v1H-4V8h-2V6h-2V4h-2v-9h1v-2h2v-2h2z"/>
+      <path fill="#522844" d="M-5-4h2v4h-2zM3-4h2v4H3zM-4 2h2v2h4V2h2v2H2v1h-4V4h-2z"/>
+      <path fill="#ff9b67" d="M-8 0h4v2h-4zM4 0h4v2H4z"/>
+    </g>
+    <use href="#cloud" x="281" y="27"/>
+    <use href="#cloud" transform="translate(244 36) scale(.6)"/>
+  </g>
+</svg>
