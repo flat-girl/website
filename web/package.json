@@ -26,6 +26,7 @@
     "test:commerce:service": "playwright test --config playwright.service.config.ts"
   },
   "dependencies": {
+    "emoji-regex": "10.6.0",
     "jscolorengine": "1.7.3",
     "nuxt": "4.6.4",
     "parse5": "8.0.0",

@@ -1,25 +1,43 @@
-import { flatspacePosts, landingPosts } from '~/content/flatspace'
+import { useFlatspaceDevQuery } from '~/dev/flatspace'
+import { flatspacePosts } from '#shared/flatspaceSamples'
+import type { FlatspacePost } from '#shared/utils/flatspace'
+import { landingLimit } from '~/content/flatspace'
 
 export function useFlatspaceFeed(surface: 'landing' | 'wall') {
-  const entries = surface === 'landing' ? landingPosts : flatspacePosts
-  const state = ref<'ready' | 'empty' | 'error' | 'loading'>('ready')
-  const posts = computed(() => state.value === 'ready' ? entries : [])
+  const limit = surface === 'landing' ? landingLimit : undefined
+  const state = ref<'ready' | 'empty' | 'error' | 'loading'>('loading')
+  const posts = shallowRef<FlatspacePost[]>([])
+  let current: AbortController | undefined
 
-  // Only development accepts sample feed scenarios from the URL.
-  if (import.meta.dev) {
-    const route = useRoute()
-    watch(() => route.query.flatspace, (scenario, _, onCleanup) => {
-      if (scenario === 'slow') {
-        state.value = 'loading'
-        if (import.meta.client) {
-          const timer = window.setTimeout(() => { state.value = 'ready' }, 2000)
-          onCleanup(() => window.clearTimeout(timer))
-        }
-      } else {
-        state.value = scenario === 'error' || scenario === 'empty' ? scenario : 'ready'
-      }
-    }, { immediate: true })
+  async function load(query = '') {
+    if (!import.meta.dev) return
+    current?.abort()
+    const controller = new AbortController()
+    current = controller
+    state.value = 'loading'
+    posts.value = []
+    try {
+      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(10000)])
+      const result = await readFlatspacePosts(limit, signal, query)
+      if (controller.signal.aborted) return
+      posts.value = result
+      state.value = result.length ? 'ready' : 'empty'
+    } catch {
+      if (!controller.signal.aborted) state.value = 'error'
+    }
   }
 
-  return { posts, state, retry: () => { state.value = 'ready' } }
+  if (import.meta.dev) {
+    const query = useFlatspaceDevQuery('posts')
+    onMounted(() => watch(query, load, { immediate: true }))
+    onBeforeUnmount(() => current?.abort())
+  } else {
+    // Prerender with Vite's hashed URLs. Static hosting has no mock API.
+    const assets = import.meta.glob<string>('../assets/flatspace/*.webp', { eager: true, import: 'default' })
+    posts.value = flatspacePosts.slice(0, limit).map(post => ({
+      ...post, picture: assets['../assets/flatspace/' + post.picture]!,
+    }))
+    state.value = posts.value.length ? 'ready' : 'empty'
+  }
+  return { posts, state, retry: () => load() }
 }

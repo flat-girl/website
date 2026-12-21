@@ -1,16 +1,16 @@
 # Flatspace M1 — storefront and submission dialog
 
-**December 17, 2026 · Steps 1–4 implemented locally · Step 5 next**
+**December 17, 2026 · Steps 1–5 implemented locally · Step 6 next**
 
 M1 adds Flatspace directly to the storefront. Start on the product page,
-scroll through the first N posts, visit Flat Girl's profile and try submitting
+scroll through up to five posts, visit Flat Girl's profile and try submitting
 a photo from either page. The profile should be funny enough to visit with an empty wall.
 The [integration plan](flatspace-integration-plan.md) defines the five
 milestones and the editorial rules.
 
-The page, landing section and dialog ship in the normal Nuxt build. M1 uses
-sample posts and simulates submission in the browser. M2 handles real uploads
-and server verification, M3 adds moderation and M4 connects the live feed.
+The page, landing section and dialog ship in the normal Nuxt build. Development uses
+a local Nuxt API. Generated pages use sample posts and browser-only submission
+previews. M2 adds private storage and server verification, M3 adds moderation and M4 connects the live feed.
 
 ## 0. Gather the assets
 
@@ -35,8 +35,8 @@ Apple Display P3/PQ adaptive gain curve to create a local sRGB preview up to
 suite compares the holiday PNG against the wall copy when the original is
 available in `.local/flatspace/posts/`.
 
-Support these three icons on sample cards. Keep the existing nine choices
-in the submission picker. All supplied photos are portrait. Use separate test
+Support these three icons on sample cards. Keep the nine shortcuts and a custom emoji
+field in the submission picker. All supplied photos are portrait. Use separate test
 cases for landscape layout, the one-couch rating and the 128-character boundary.
 
 The profile uses `sarah-icon` and a [Top 8 sprite sheet](../../web/app/assets/flatspace/top-eight.webp).
@@ -69,20 +69,15 @@ Each post has exactly four fields.
 | --- | --- |
 | `picture` | One image |
 | `caption` | Plain text, 1–128 characters |
-| `iconId` | Catalog key for the rating artwork. The picker offers 👑 🐈 🛋 ♛ 🌬️ 🥦 🌿 🍃 and the Flat Girl icon. Cards also support the sample icons above. |
+| `iconId` | Preset key or one emoji. The picker offers 👑 🐕 🐈 🛋 🌬️ 🥦 🌿 🍃 and the Flat Girl icon, followed by a **+** field for a custom emoji. |
 | `score` | Integer from 1 to 5 |
 
-The [post type and icon catalog](../../web/app/utils/flatspace.ts) separate
-the nine picker choices from the three custom ratings. Both pages use the
-[same sample feed](../../web/app/content/flatspace.ts) and [post component](../../web/app/components/flatspace/Post.vue).
-For M1, `landingLimit` is 2 so the landing row shows the first two photos
-and the full wall adds the black cat. The display order puts manually arranged
-posts first, followed by the rest in upload order, earliest first.
-
-For uploads A, B, C with C moved to the front, the wall reads **C, A, B**.
-With N = 2 the row reads **C, A**. If C is soft-deleted, the API returns
-**A, B** and both pages show **A, B**. In M1, supply the sample list in the
-expected order. The API handles ordering and excludes deleted posts in M4.
+The [shared validator](../../web/shared/utils/flatspace.ts) accepts a preset key or
+a single emoji, including flags and joined sequences. Both pages use the
+[same sample feed](../../web/shared/flatspaceSamples.ts) and [post component](../../web/app/components/flatspace/Post.vue).
+The landing carousel shows up to five posts from the start of the wall.
+Manually arranged posts come first, followed by the rest in upload order,
+earliest first. The API excludes soft-deleted posts before applying the limit.
 
 ## 3. Build the two reading experiences
 
@@ -92,7 +87,7 @@ rating display and submission dialog. Keep layout decisions in each parent.
 **Post card** — Show the full image without cropping the joke, followed by the
 caption and the chosen icon repeated for the score. Reserve image space,
 lazy-load below the fold and wrap long strings. Give the rating one accessible
-label such as “4 out of 5 couches” and hide decorative repetitions from screen
+label such as “4 out of 5 🛋” and hide decorative repetitions from screen
 readers. A failed photo keeps its caption, rating and a readable fallback.
 
 **Landing page** — Center the lowercase **flatspace** logo in “Red Blue” WordArt
@@ -142,57 +137,63 @@ moving the page. Let the dialog scroll on short screens.
 2. **Write a caption.** Require nonblank text. Count user-visible characters
    with grapheme segmentation so a combined emoji counts once. Show a live
    counter, accept 128 and flag 129 without silently truncating a paste.
-3. **Rate the photo.** Use two labeled radio groups for the nine icons and
-   five whole scores. Show the chosen icon in the score control and preview.
+3. **Rate the photo.** Choose a preset or enter one emoji with the device keyboard
+   or clipboard. Choose a whole score from 1 to 5. Show the chosen icon in the score control and preview.
    Changing the icon keeps the score. Expose selection to keyboard and screen
    reader users without relying on color.
 4. **Explain moderation.** Say the team may edit the caption and choose what
-   appears publicly. Clearly label the local simulation and say the image
-   stays on this device. Do not ask for contact details.
+   appears publicly. Explain where the photo goes for the current build. Do not ask for contact details.
 5. **Check for spam.** Use the [signup form](../../web/app/components/SignupForm.vue)
    pattern and [shared Turnstile loader](../../web/app/utils/turnstile.ts).
    On open, render a separate widget with action `flatspace_submit`. Require
    a fresh token on submit. On expiry, timeout or failure, offer retry without
    losing the form. Remove the widget on close. The email signup widget and
    token stay independent. M2 verifies the token before granting upload access.
-6. **Simulate submission.** Focus the first invalid field. For a valid entry,
+6. **Submit for review.** Focus the first invalid field. For a valid entry,
    prevent duplicate submits while waiting. On failure, preserve all inputs
-   and offer retry. On success, announce “Preview only — this would go to
-   moderation. Nothing was uploaded.” Close and reopen with a clean form.
+   and offer retry. Confirm a pending entry in development and show the
+   finished post on the generated site. Close and reopen with a clean form.
    Cancel outstanding work on close so a late result cannot affect a new form.
 
 The dialog and email signup use [separate instances of the Turnstile composable](../../web/app/composables/useTurnstile.ts).
 The crown is selected initially. Visitors choose a score explicitly.
 The [development scenarios](../DEVELOPMENT.md#flatspace) include a failed
-submission and retry. Resizing, server verification and private storage remain in M2.
+submission and retry. M2 adds server verification and private storage.
 
-## 5. Verify the walkthrough
+## 5. Mock API integration
 
-Extend the [development suite](../../web/tests/dev/flatspace.spec.ts) with the
-submission cases below. Use the existing local-commerce guard and Turnstile
-stub. Keep the [local scenarios](../DEVELOPMENT.md#flatspace) in sync.
+The [storefront client](../../web/app/utils/flatspaceApi.ts) calls the
+[Nuxt development routes](../../web/server/dev/api/flatspace/) over HTTP. Static
+builds render the same sample posts and make no Flatspace API calls.
 
-| Local scenario | Expected result |
+| Request | Behavior |
 | --- | --- |
-| `/` and `/flatspace/` | The Red Blue heading sits above the first N wall entries. Check navigation, full captions, nine rating options and direct profile refresh. |
-| `?flatspace=empty` | No empty landing row. The profile, jokes and submission action remain usable with an invitation to post. |
-| `?flatspace=error` | Landing commerce stays usable. The wall shows a recoverable error. Retry restores the sample posts. |
-| `?flatspace=slow` | Loading the wall leaves the rest of each page interactive. |
-| `?flatspace=submit-error` | First valid attempt fails, retry with a fresh token succeeds once, and the feed stays unchanged. No file or caption leaves the browser. |
-| `/?commerce=waitlist` and `/?commerce=sold-out` | Opening and closing the modal preserves typed signup data. Repeat with a changed purchase quantity on the available storefront. |
+| `GET /api/flatspace/posts` | Return published posts in display order. The landing page requests `?limit=5`. |
+| `POST /api/flatspace/uploads` | Check the test Turnstile token, content type and byte count. Return an upload ID and a temporary PUT URL. |
+| `PUT {uploadUrl}` | Accept one prepared image for that ID. Reject missing, mismatched and repeated uploads. |
+| `POST /api/flatspace/submissions` | Check the uploaded image, caption, preset key or emoji, and whole score. Consume the upload once and return a pending receipt. |
 
-Cover invalid images, replacement, 127/128/129 characters including combined
-emoji, whitespace, a literal HTML caption, every icon, scores 1 and 5, double
-submission, Escape, keyboard navigation and focus return. Check desktop and
-phone screenshots at 1280px and 375px, plus a 320px overflow check. Inspect
-the landing row, profile and open dialog for clipped controls or horizontal
-page scroll. Fail on hydration errors or unexpected submission requests.
+The client encodes the preview pixels as WebP or JPEG, capped at 2,048 px
+and 2 MiB. The mock checks the declared size and file signature. It accepts
+the same dummy token as local signup. The [temporary store](../../web/server/dev/flatspace-mock.ts)
+holds the latest 32 uploads for up to 15 minutes. Pending entries have no
+public read route. M2 still needs independent image decoding, server-side
+Turnstile verification, upload authorization and persistent storage.
 
-Exercise Turnstile success, expiry, failure, retry and reopening the dialog.
-Check that the two widgets share a script and cannot submit for each other.
-In the generated-site suite, follow the landing link and reload `/flatspace/`
-directly. Check that the edge router and release tooling accept the new page
-and payload while unrelated paths keep their existing behavior.
+The [development tests](../../web/tests/dev/flatspace.spec.ts) cover the
+[local scenarios](../DEVELOPMENT.md#flatspace), request order, payloads,
+validation, failure recovery, fresh verification and cancellation.
+
+## 6. Verification
+
+Use the tests already added with each step. Fill gaps found during the final
+walkthrough and record remaining issues here.
+
+- Check the landing page, profile and dialog on desktop and phone. Confirm
+  that both signup states preserve typed email and available stock preserves quantity.
+- Run the storefront regression suites below. Confirm direct profile refresh,
+  generated assets and browser-only submission on the static site.
+- Review the mock contract and carry outstanding upload decisions into M2.
 
 Run from the repository root with the [local prerequisites](../DEVELOPMENT.md#run-locally).
 Use local commerce for the development tests and a separate port for the

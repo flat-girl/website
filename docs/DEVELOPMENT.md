@@ -184,12 +184,20 @@ run `npm ci --prefix web` and `print/editor/wordart/setup-wordart.sh` once.
 
 ### Flatspace
 
-Edit the profile, sample posts and landing limit in
-[flatspace.ts](../web/app/content/flatspace.ts). The landing row and
-[`/flatspace/`](../web/app/pages/flatspace.vue) share the **Post a photo**
-dialog. Choose one photo up to 20 MiB, add a caption of up to 128 characters,
-choose an icon and a score, then select **Simulate submission**. The photo
-and caption stay in the browser. The wall stays unchanged.
+Edit the profile and landing limit in [flatspace.ts](../web/app/content/flatspace.ts)
+and the ordered [sample feed](../web/shared/flatspaceSamples.ts) shared by both builds.
+
+On the development server, choose **Post a photo** on either page. Select one
+image up to 20 MiB and add a caption of up to 128 characters. Choose a preset
+or use **+** to type or paste one emoji. Pick a score and select **Submit for review**. The [client](../web/app/utils/flatspaceApi.ts)
+re-encodes the preview with a 2,048 px longest edge and a 2 MiB cap. The
+[Nuxt mock](../web/server/dev/api/flatspace/) accepts the Turnstile test token,
+receives a temporary copy of the image and records a pending entry. The mock
+keeps up to 32 uploads in memory for up to 15 minutes or until the server
+restarts. Pending entries never appear on the landing page or wall.
+
+Generated pages use **Preview post** to show the finished card. The photo and caption stay in
+the browser and no Flatspace API is required.
 
 In development, append `?flatspace=empty`, `?flatspace=error` or `?flatspace=slow`
 to either page to try an empty feed, a failed load with retry on the wall,

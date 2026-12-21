@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FlatspacePost } from '~/utils/flatspace'
+import type { FlatspacePost } from '#shared/utils/flatspace'
 
 // The submission preview can appear before the visitor picks a score.
 type CardPost = Omit<FlatspacePost, 'score'> & { score: FlatspacePost['score'] | undefined }

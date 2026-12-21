@@ -1,9 +1,31 @@
-import { existsSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
-import { installSignupFixture } from '../signup-fixture'
+import { existsSync, readFileSync } from 'node:fs'
+import { expect, test, type Request } from '@playwright/test'
+import { createWidgetScript } from '../signup-fixture'
+
+const testToken = 'XXXX.DUMMY.TOKEN.XXXX'
 
 test.beforeEach(async ({ context }) => {
-  await installSignupFixture(context)
+  await context.route('https://challenges.cloudflare.com/**', route => route.fulfill({
+    contentType: 'application/javascript', body: createWidgetScript(testToken),
+  }))
+})
+
+test('the landing carousel requests the first five posts and the wall requests all six', async ({ page }) => {
+  const posts = Array.from({ length: 6 }, (_, index) => ({
+    picture: '/_nuxt/assets/flatspace/couch_time.webp?post=' + index,
+    caption: 'Photo ' + (index + 1), iconId: 'crown', score: 5,
+  }))
+  await page.route('**/api/flatspace/posts*', route => {
+    const limit = new URL(route.request().url()).searchParams.get('limit')
+    return route.fulfill({ json: { posts: posts.slice(0, limit === null ? undefined : Number(limit)) } })
+  })
+  await page.goto('/')
+  const row = page.getByRole('group', { name: 'Flatspace posts' })
+  await expect(row.getByRole('figure')).toHaveCount(5)
+  await expect(row.getByRole('figure').last()).toContainText('Photo 5')
+  await page.getByRole('link', { name: 'Visit Flatspace' }).click()
+  await expect(page.locator('#wall figure')).toHaveCount(6)
+  await expect(page.locator('#wall figure').last()).toContainText('Photo 6')
 })
 
 for (const scenario of ['empty', 'error', 'slow']) {
@@ -51,6 +73,7 @@ test('the HDR holiday PNG previews close to its color-managed wall copy', async 
   await page.getByRole('button', { name: 'Post a photo' }).click()
   await page.getByLabel('Choose a photo').setInputFiles(original)
   const preview = page.getByAltText('Your photo preview')
+  await expect(page.locator('#wall figure')).toHaveCount(3)
   const error = await preview.evaluate(async (image: HTMLImageElement) => {
     const reference = document.querySelector<HTMLImageElement>('#wall img[src*="flat_girl_holiday"]')!
     await Promise.all([image.decode(), reference.decode()])
@@ -73,17 +96,17 @@ test('the HDR holiday PNG previews close to its color-managed wall copy', async 
   expect(error).toBeLessThan(7)
 })
 
-test('validate a photo, caption and whole score, then simulate locally', async ({ page }, info) => {
-  const writes: string[] = []
+test('validate a photo, caption and whole score, then submit to the local API', async ({ page }, info) => {
+  const writes: Request[] = []
   page.on('request', request => {
-    if (request.method() === 'POST' || request.method() === 'PUT') writes.push(request.url())
+    if (request.method() === 'POST' || request.method() === 'PUT') writes.push(request)
   })
   await page.setViewportSize({ width: 1280, height: 850 })
   await page.goto('/flatspace/')
   const opener = page.getByRole('button', { name: 'Post a photo' })
   await opener.click()
   const dialog = page.getByRole('dialog')
-  const submit = dialog.getByRole('button', { name: 'Simulate submission' })
+  const submit = dialog.getByRole('button', { name: 'Submit for review' })
   const photo = dialog.getByLabel('Choose a photo')
   const caption = dialog.getByRole('textbox', { name: 'Caption' })
   const preview = dialog.getByAltText('Your photo preview')
@@ -126,9 +149,9 @@ test('validate a photo, caption and whole score, then simulate locally', async (
   await caption.fill('She’s been here for five minutes and already owns the couch.')
   await photo.setInputFiles('app/assets/flatspace/couch_time.webp')
   await expect(preview).toHaveJSProperty('naturalWidth', 720)
-  await dialog.getByRole('radio', { name: 'couches' }).check()
+  await dialog.getByRole('radio', { name: '🛋' }).check()
   await dialog.getByRole('radio', { name: '5 out of 5' }).check()
-  await expect(dialog.getByRole('img', { name: '5 out of 5 couches' })).toBeVisible()
+  await expect(dialog.getByRole('img', { name: '5 out of 5 🛋' })).toBeVisible()
   for (const width of [1280, 640, 705, 704, 375, 320]) {
     const height = width === 320 ? 480 : 850
     await page.setViewportSize({ width, height })
@@ -142,7 +165,7 @@ test('validate a photo, caption and whole score, then simulate locally', async (
     })
     const picture = (await preview.boundingBox())!
     const description = (await dialog.locator('figure figcaption').boundingBox())!
-    const rating = (await dialog.getByRole('img', { name: '5 out of 5 couches' }).boundingBox())!
+    const rating = (await dialog.getByRole('img', { name: '5 out of 5 🛋' }).boundingBox())!
     expect(rating.height).toBeLessThan(40)
     expect(description.y).toBeGreaterThanOrEqual(picture.y + picture.height)
     expect(description.x).toBeCloseTo(picture.x)
@@ -164,14 +187,31 @@ test('validate a photo, caption and whole score, then simulate locally', async (
   expect(await page.evaluate(() => scrollY)).toBe(pageTop)
   await submit.click()
   await expect(dialog.getByRole('button', { name: 'Submitting…' })).toBeDisabled()
-  await expect(dialog.getByText(/Nothing was uploaded/)).toBeFocused()
+  await expect(dialog.getByText(/Your photo is pending review/)).toBeFocused()
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden')
   await expect(page.locator('#wall figure')).toHaveCount(3)
-  expect(writes).toEqual([])
+  expect(writes.map(request => [request.method(), new URL(request.url()).pathname])).toEqual([
+    ['POST', '/api/flatspace/uploads'],
+    ['PUT', expect.stringMatching(/^\/api\/flatspace\/uploads\/[a-f0-9-]+$/)],
+    ['POST', '/api/flatspace/submissions'],
+  ])
+  const bytes = writes[1]!.postDataBuffer()!
+  expect(bytes.length).toBeLessThanOrEqual(2 * 1024 * 1024)
+  expect(bytes.equals(readFileSync('app/assets/flatspace/couch_time.webp'))).toBe(false)
+  expect(writes[0]!.postDataJSON()).toEqual({ bytes: bytes.length, contentType: 'image/webp', turnstileToken: testToken })
+  expect(writes[2]!.postDataJSON()).toEqual({
+    uploadId: writes[1]!.url().split('/').pop(), caption: 'a'.repeat(128), iconId: 'couch', score: 5,
+  })
+  await page.reload()
+  await expect(page.locator('#wall figure')).toHaveCount(3)
 })
 
 test('a failed submission retries once with a fresh widget and the same inputs', async ({ page }) => {
+  const statuses: number[] = []
+  page.on('response', response => {
+    if (response.url().includes('/api/flatspace/submissions')) statuses.push(response.status())
+  })
   await page.goto('/flatspace/?flatspace=submit-error')
   await page.getByRole('button', { name: 'Post a photo' }).click()
   const dialog = page.getByRole('dialog')
@@ -180,7 +220,7 @@ test('a failed submission retries once with a fresh widget and the same inputs',
   const score = dialog.getByRole('radio', { name: '1 out of 5' })
   await photo.setInputFiles('app/assets/flatspace/couch_time.webp')
   await caption.fill('a'.repeat(127) + '🐈‍⬛')
-  await dialog.getByRole('radio', { name: 'couches' }).check()
+  await dialog.getByRole('radio', { name: '🛋' }).check()
   await score.check()
   await expect(dialog.getByAltText('Your photo preview')).toHaveJSProperty('naturalWidth', 720)
   await dialog.locator('form').evaluate(form => {
@@ -190,11 +230,12 @@ test('a failed submission retries once with a fresh widget and the same inputs',
   const retry = dialog.getByRole('button', { name: 'Try again' })
   await expect(retry).toBeEnabled()
   await expect(caption).toHaveValue('a'.repeat(127) + '🐈‍⬛')
-  await expect(dialog.getByRole('img', { name: '1 out of 5 couches' })).toBeVisible()
+  await expect(dialog.getByRole('img', { name: '1 out of 5 🛋' })).toBeVisible()
   await expect(dialog.getByAltText('Your photo preview')).toBeVisible()
   expect(await page.evaluate(() => (window as any).__signupWidgets.length)).toBe(2)
   await retry.click()
-  await expect(dialog.getByText(/Nothing was uploaded/)).toBeFocused()
+  await expect(dialog.getByText(/Your photo is pending review/)).toBeFocused()
+  expect(statuses).toEqual([503, 201])
   await expect(page.locator('#wall figure')).toHaveCount(3)
 })
 
@@ -207,7 +248,7 @@ test('signup and Flatspace ignore each other’s tokens and retired callbacks', 
   const before = (await opener.boundingBox())!.y
   await opener.click()
   const dialog = page.getByRole('dialog')
-  const submit = dialog.getByRole('button', { name: 'Simulate submission' })
+  const submit = dialog.getByRole('button', { name: 'Submit for review' })
   const caption = dialog.getByRole('textbox', { name: 'Caption' })
   await expect(submit).toBeEnabled()
   await expect(page.locator('script[src*="challenges.cloudflare.com"]')).toHaveCount(1)
@@ -245,22 +286,115 @@ test('signup and Flatspace ignore each other’s tokens and retired callbacks', 
 })
 
 test('closing during submission cancels the receipt and clears the form', async ({ page }) => {
-  await page.clock.install()
   await page.goto('/flatspace/')
   const opener = page.getByRole('button', { name: 'Post a photo' })
   await opener.click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Choose a photo').setInputFiles('app/assets/flatspace/couch_time.webp')
-  await dialog.getByRole('textbox').fill('Pause here')
+  await dialog.getByRole('textbox', { name: 'Caption' }).fill('Pause here')
   await dialog.getByRole('radio', { name: '5 out of 5' }).check()
-  await dialog.getByRole('button', { name: 'Simulate submission' }).click()
+  const pending = page.waitForRequest('**/api/flatspace/submissions')
+  await dialog.getByRole('button', { name: 'Submit for review' }).click()
+  const submission = await pending
   await expect(dialog.getByRole('button', { name: 'Submitting…' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(opener).toBeFocused()
   await opener.click()
-  await page.clock.fastForward(1000)
-  await expect(dialog.getByRole('textbox')).toHaveValue('')
+  expect(await submission.response()).toBeNull()
+  await expect(dialog.getByRole('textbox', { name: 'Caption' })).toHaveValue('')
   await expect(dialog.getByAltText('Your photo preview')).toHaveCount(0)
   await expect(dialog.getByRole('radio', { name: '5 out of 5' })).not.toBeChecked()
-  await expect(dialog.getByRole('button', { name: 'Simulate submission' })).toBeEnabled()
+  await expect(dialog.getByRole('button', { name: 'Submit for review' })).toBeEnabled()
+})
+
+test('the mock keeps a validated submission pending and out of both feeds', async ({ request }) => {
+  const feed = '/api/flatspace/posts'
+  const original = (await (await request.get(feed)).json()).posts
+  expect(original.map((post: any) => post.score)).toEqual([4, 5, 5])
+  const image = readFileSync('app/assets/flatspace/couch_time.webp')
+  const grant = { contentType: 'image/webp', bytes: image.length, turnstileToken: testToken }
+  const authorize = (data: object) => request.post('/api/flatspace/uploads', { data })
+  expect((await authorize({ ...grant, turnstileToken: 'invalid' })).status()).toBe(403)
+  expect((await authorize({ ...grant, bytes: 2 * 1024 * 1024 + 1 })).status()).toBe(413)
+  expect((await authorize({ ...grant, contentType: 'text/plain' })).status()).toBe(400)
+  const { uploadId, uploadUrl } = await (await authorize(grant)).json()
+  const put = (data: Buffer) => request.put(uploadUrl, { data, headers: { 'content-type': grant.contentType } })
+  const entry = { uploadId, caption: '🐈‍⬛'.repeat(128), score: 1, iconId: 'couch' }
+  const finish = (data: object) => request.post('/api/flatspace/submissions', { data })
+  expect((await finish(entry)).status()).toBe(409)
+  expect((await put(image.subarray(0, 16))).status()).toBe(400)
+  expect((await put(Buffer.alloc(image.length))).status()).toBe(415)
+  expect((await put(image)).status()).toBe(204)
+  expect((await put(image)).status()).toBe(409)
+  for (const invalid of [
+    { caption: '  ' }, { caption: entry.caption + '!' }, { iconId: 'christmas-tree' },
+    { iconId: 'abc' }, { iconId: '1' }, { iconId: '' }, { iconId: '🍟🍟' }, { iconId: '🐕hello' },
+    { score: 0 }, { score: 1.5 }, { score: 6 }, { status: 'published' },
+  ]) {
+    expect((await finish({ ...entry, ...invalid })).status()).toBe(400)
+  }
+  const receipt = await finish(entry)
+  expect(receipt.status()).toBe(201)
+  expect(await receipt.json()).toEqual({ status: 'pending' })
+  expect((await finish(entry)).status()).toBe(409)
+  expect((await (await request.get(feed)).json()).posts).toEqual(original)
+  expect((await (await request.get(feed + '?limit=5')).json()).posts).toEqual(original)
+})
+
+test('a failed PUT stops submission and preserves the landing form for retry', async ({ page }) => {
+  const writes: string[] = []
+  page.on('request', request => {
+    if (request.method() !== 'GET' && request.url().includes('/api/flatspace/')) writes.push(request.method())
+  })
+  await page.route('**/api/flatspace/uploads/*', route => route.fulfill({ status: 503 }), { times: 1 })
+  await page.goto('/?commerce=sold-out')
+  await page.getByLabel('Email address').fill('reader@example.com')
+  await page.getByRole('button', { name: 'Post a photo' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Choose a photo').setInputFiles('app/assets/flatspace/couch_time.webp')
+  await dialog.getByRole('textbox', { name: 'Caption' }).fill('still here')
+  await dialog.getByRole('radio', { name: '3 out of 5' }).check()
+  await expect(dialog.getByAltText('Your photo preview')).toHaveJSProperty('naturalWidth', 720)
+  await dialog.getByRole('button', { name: 'Submit for review' }).click()
+  await expect(dialog.getByRole('button', { name: 'Try again' })).toBeEnabled()
+  expect(writes).toEqual(['POST', 'PUT'])
+  await expect(dialog.getByRole('textbox', { name: 'Caption' })).toHaveValue('still here')
+  await dialog.getByRole('button', { name: 'Try again' }).click()
+  await expect(dialog.getByText(/Your photo is pending review/)).toBeFocused()
+  expect(writes).toEqual(['POST', 'PUT', 'POST', 'PUT', 'POST'])
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByLabel('Email address')).toHaveValue('reader@example.com')
+})
+
+test('custom emoji carry through the preview, score buttons and submission', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 850 })
+  await page.goto('/flatspace/')
+  await page.getByRole('button', { name: 'Post a photo' }).first().click()
+  const dialog = page.getByRole('dialog')
+  const custom = dialog.getByRole('textbox', { name: 'Custom emoji' })
+  const score = dialog.getByRole('radio', { name: '4 out of 5' })
+  const submit = dialog.getByRole('button', { name: 'Submit for review' })
+  await dialog.getByLabel('Choose a photo').setInputFiles('app/assets/flatspace/couch_time.webp')
+  await dialog.getByRole('textbox', { name: 'Caption' }).fill('Houston, we have a couch.')
+  await score.check()
+  await custom.fill('🌍🌍')
+  await submit.click()
+  await expect(custom).toBeFocused()
+  await expect(dialog.getByText('Enter one emoji or pick an icon.')).toBeVisible()
+  const astronaut = '👩🏽‍🚀'
+  for (const emoji of ['1️⃣', '❤️', '🐈‍⬛', astronaut]) {
+    await custom.fill(emoji)
+    await expect(score).toBeChecked()
+    await expect(dialog.getByRole('img', { name: '4 out of 5 ' + emoji })).toHaveText(emoji.repeat(4))
+    await expect(dialog.locator('.scores .rating')).toHaveText(Array(5).fill(emoji))
+  }
+  await dialog.getByRole('radio', { name: '🐕' }).check()
+  await expect(dialog.getByRole('img', { name: '4 out of 5 🐕' })).toBeVisible()
+  await custom.click()
+  await expect(dialog.getByRole('img', { name: '4 out of 5 ' + astronaut })).toBeVisible()
+  await page.screenshot({ path: info.outputPath('custom-emoji.png') })
+  const request = page.waitForRequest('**/api/flatspace/submissions')
+  await submit.click()
+  expect((await request).postDataJSON()).toMatchObject({ iconId: astronaut, score: 4 })
+  await expect(dialog.getByText(/Your photo is pending review/)).toBeFocused()
 })

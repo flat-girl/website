@@ -1,6 +1,6 @@
 # Flatspace integration plan
 
-**Approved December 17, 2026 · [M1](flatspace-m1-plan.md) steps 1–4 implemented locally**
+**Approved December 17, 2026 · [M1](flatspace-m1-plan.md) steps 1–5 implemented locally**
 
 Flatspace is a curated wall of funny Flat Girl photos. Each post pairs one image
 with a caption of up to 128 characters and a playful rating out of five.
@@ -14,7 +14,7 @@ detailed plan before planning the next milestone.
 
 - **On the landing page**, the lowercase **flatspace** logo and “a place for
   flat girl” sit above a carousel below purchase or signup. Visitors browse the
-  first N posts one at a time and can open the full wall or submit a photo.
+  first five posts one at a time and can open the full wall or submit a photo.
 - **At `/flatspace/`**, visitors land on Flat Girl's old-school Myspace profile.
   Picture a profile photo and mood, an About Me blurb, a fictional Top 8 and
   absurd bulletins beside a wall of real submissions. The team writes the
@@ -30,21 +30,20 @@ detailed plan before planning the next milestone.
 
 ## Ratings and placement
 
-Visitors pick one icon from **👑 🐈 🛋 ♛ 🌬️ 🥦 🌿 🍃** or the existing
-[Flat Girl icon](../../images/manifest.json) (`sarah-icon`), then choose a
-score from 1 to 5. For example, a four-couch rating displays **🛋🛋🛋🛋**
-with an accessible label of “4 out of 5 couches.” Save the icon identifier and
-score separately so custom sprites can replace the emoji on existing posts.
+Visitors choose 👑 🐕 🐈 🛋 🌬️ 🥦 🌿 🍃, the existing
+[Flat Girl icon](../../images/manifest.json) or any single emoji entered in the
+**+** field. A score of four with 🛋 displays **🛋🛋🛋🛋**. Store the preset
+key or the custom emoji in `iconId` and the score separately. Preset keys
+let us replace artwork later. No separate label is needed.
 
 Both pages use **one ordered feed**. Show manually arranged posts first,
 then all remaining published posts in upload order, earliest first. The
-landing page takes the first N posts. Flatspace shows the full feed. The API
+landing page shows up to five posts. Flatspace shows the full feed. The API
 excludes soft-deleted posts before ordering or pagination.
 
-For example, if A, B and C arrive in that order and a moderator puts C first,
-the wall shows **C, A, B**. With N = 2 the landing page shows **C, A**.
-Removing C from the manual order restores **A, B, C**. Approval time has no
-effect on ordering.
+If A through F arrive in order and a moderator puts F first, the landing
+page shows **F, A, B, C, D**. The wall also shows **E**. Removing F from
+the manual order restores upload order. Approval time has no effect.
 
 ## Milestones
 
@@ -66,8 +65,8 @@ boundary. Include emoji in the caption counter tests and a one-couch favorite
 at the top of the wall. Give the team a simple place in the storefront
 source to author the fictional profile content.
 
-The [M1 plan](flatspace-m1-plan.md) uses sample data and simulated submissions
-until the services are ready. A post has four fields — picture, caption,
+The [M1 plan](flatspace-m1-plan.md) uses a local mock API in development
+and browser-only previews on the generated site. A post has four fields — picture, caption,
 icon ID and integer score.
 
 **Ready when** we can review the humor, placement and phone layout, use the
@@ -81,7 +80,7 @@ and a submission endpoint. Before granting upload access, verify the Turnstile
 token server-side using the [signup verification pattern](../../cloud/aws/lambda/signup.cjs).
 Require success, the expected hostname and the `flatspace_submit` action.
 Reject expired or reused tokens and tokens issued for email signup.
-Enforce one image, the 128-character caption limit, an allowed icon and
+Enforce one image, the 128-character caption limit, a preset key or one emoji and
 a whole-number score from 1 to 5 on the server as well as in the modal.
 
 **Image limits** combine local resizing with a hard upload cap. Verify image
@@ -145,7 +144,7 @@ Hide an empty landing-page selection. Keep the profile, team jokes and a
 retry option available if the wall fails. Agree on a maximum delay for a
 takedown and test it against cached pages, feed responses and direct image URLs.
 
-**Ready when** the landing row matches the first N wall entries, including
+**Ready when** the landing row matches the first five wall entries, including
 after a reorder or deletion. Pagination preserves the order without duplicates.
 Withdrawal removes the post from both pages and stops new image requests within
 the agreed window. The feed API never returns declined or soft-deleted posts.
@@ -185,5 +184,4 @@ rollout is prepared. No rollout has been scheduled or executed.
 - **M3** allows moderators to edit captions while preserving the submitted
   picture, score and icon.
 
-**Next handoff** — [Verify the M1 walkthrough](flatspace-m1-plan.md#5-verify-the-walkthrough)
-across the storefront states and the generated site.
+**Next handoff** — [Verify M1](flatspace-m1-plan.md#6-verification) using the existing suites and record any remaining gaps for M2.

@@ -41,6 +41,7 @@ export default defineNuxtConfig({
     },
   },
   $development: {
+    nitro: { scanDirs: [fileURLToPath(new URL('./server/dev', import.meta.url))] },
     hooks: {
       'pages:extend'(pages) {
         pages.push({

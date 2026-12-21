@@ -2,9 +2,9 @@ import { expect, type Locator } from '@playwright/test'
 import { test } from './image-fixture'
 
 const samples = [
-  { file: 'couch_time', caption: "She's part of the family now", rating: '4 out of 5 dogs', icons: '🐕'.repeat(4) },
-  { file: 'flat_girl_holiday', caption: 'Queen ready for the holidays', rating: '5 out of 5 Christmas trees', icons: '🎄'.repeat(5) },
-  { file: 'black_cat_approved', caption: 'Black cat approved', rating: '5 out of 5 black cats', icons: '🐈‍⬛'.repeat(5) },
+  { file: 'couch_time', caption: "She's part of the family now", rating: '4 out of 5 🐕', icons: '🐕'.repeat(4) },
+  { file: 'flat_girl_holiday', caption: 'Queen ready for the holidays', rating: '5 out of 5 🎄', icons: '🎄'.repeat(5) },
+  { file: 'black_cat_approved', caption: 'Black cat approved', rating: '5 out of 5 🐈‍⬛', icons: '🐈‍⬛'.repeat(5) },
 ]
 
 async function checkPosts(region: Locator, count: number) {
@@ -47,7 +47,7 @@ for (const width of [375, 1280]) {
     const actions = await section.locator('.actions').boundingBox()
     expect(actions).toMatchObject({ x: banner!.x, width: banner!.width })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-    await checkPosts(section, 2)
+    await checkPosts(section, samples.length)
     await expect(previous).toBeDisabled()
     await expect(section.getByRole('figure').nth(1)).not.toBeInViewport()
     await expect.poll(() => section.locator('h2 img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
@@ -84,11 +84,16 @@ test('the carousel shows one post at a time on phones and desktops', async ({ pa
     await posts.first().scrollIntoViewIfNeeded()
     await expect(previous).toBeDisabled()
     await expect(posts.nth(1)).not.toBeInViewport()
-    await next.press('Enter')
+    for (let index = 1; index < samples.length; index++) {
+      await next.press('Enter')
+      await expect(posts.nth(index)).toBeInViewport({ ratio: .95 })
+      await expect(posts.nth(index - 1)).not.toBeInViewport()
+    }
     await expect(next).toBeDisabled()
-    await expect(posts.nth(1)).toBeInViewport({ ratio: .95 })
-    await expect(posts.first()).not.toBeInViewport()
-    await previous.press('Space')
+    for (let index = samples.length - 2; index >= 0; index--) {
+      await previous.press('Space')
+      await expect(posts.nth(index)).toBeInViewport({ ratio: .95 })
+    }
     await expect(previous).toBeDisabled()
     await expect(posts.first()).toBeInViewport({ ratio: .95 })
   }
@@ -103,7 +108,11 @@ test('the wall keeps captions and ratings when a photo cannot load', async ({ pa
   await expect(first.getByRole('img', { name: samples[0]!.rating })).toBeVisible()
 })
 
-test('profile shortcuts and simulated submission work at 320px', async ({ page }) => {
+test('profile shortcuts and post preview work at 320px', async ({ page }) => {
+  const apiCalls: string[] = []
+  page.on('request', request => {
+    if (request.url().includes('/api/flatspace/')) apiCalls.push(request.url())
+  })
   await page.setViewportSize({ width: 320, height: 720 })
   await page.goto('/flatspace/')
   const shortcut = page.getByRole('region', { name: 'Flat Girl', exact: true }).getByRole('button', { name: 'Post a photo' })
@@ -123,14 +132,19 @@ test('profile shortcuts and simulated submission work at 320px', async ({ page }
   await expect(dialog).toBeVisible()
   await expect(dialog.getByAltText('Your photo preview')).toHaveCount(0)
   await dialog.getByLabel('Choose a photo').setInputFiles('app/assets/flatspace/couch_time.webp')
-  await dialog.getByRole('textbox').fill('Room for one more?')
-  await dialog.getByRole('radio', { name: 'couches' }).check()
+  await dialog.getByRole('textbox', { name: 'Caption' }).fill('Room for one more?')
+  await dialog.getByRole('textbox', { name: 'Custom emoji' }).fill('🇲🇽')
   await dialog.getByRole('radio', { name: '1 out of 5' }).check()
   await expect(dialog.getByAltText('Your photo preview')).toHaveJSProperty('naturalWidth', 720)
-  await dialog.getByRole('button', { name: 'Simulate submission' }).click()
-  await expect(dialog.getByText(/Nothing was uploaded/)).toBeFocused()
+  await dialog.getByRole('button', { name: 'Preview post' }).click()
+  const post = dialog.getByRole('status')
+  await expect(post).toBeFocused()
+  await expect(post.getByAltText('Your photo preview')).toHaveJSProperty('naturalWidth', 720)
+  await expect(post.getByRole('figure')).toContainText('Room for one more?')
+  await expect(post.getByRole('img', { name: '1 out of 5 🇲🇽' })).toHaveText('🇲🇽')
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect(wall.getByRole('button', { name: 'Post a photo' })).toBeFocused()
   await expect(wall.getByRole('figure')).toHaveCount(3)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  expect(apiCalls).toEqual([])
 })

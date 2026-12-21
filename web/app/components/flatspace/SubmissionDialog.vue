@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { flatspacePickerIcons, type FlatspacePost } from '~/utils/flatspace'
+import { useFlatspaceDevQuery } from '~/dev/flatspace'
+import { captionLength, flatspacePickerIcons, isFlatspaceEmoji, type FlatspacePost } from '#shared/utils/flatspace'
 
 const emit = defineEmits<{ close: [] }>()
 const dialog = ref<HTMLDialogElement>()
@@ -11,7 +12,20 @@ const decoded = ref(false)
 const preparing = ref(false)
 const photoError = ref('')
 const caption = ref('')
-const iconId = ref<keyof typeof flatspacePickerIcons>('crown')
+const selection = ref<keyof typeof flatspacePickerIcons | 'custom'>('crown')
+const emojiField = ref<HTMLInputElement>()
+const customEmoji = ref('')
+const iconId = computed(() => {
+  if (selection.value !== 'custom') return selection.value
+  return isFlatspaceEmoji(customEmoji.value) ? customEmoji.value : ''
+})
+const emojiError = computed(() => !iconId.value && (customEmoji.value.length > 0 || attempted.value))
+
+function selectCustomEmoji() {
+  if (customEmoji.value) selection.value = 'custom'
+  emojiField.value?.select()
+}
+
 const score = ref<FlatspacePost['score']>()
 const attempted = ref(false)
 const busy = ref(false)
@@ -19,15 +33,11 @@ const failed = ref(false)
 const complete = ref(false)
 const { challenge, token, verificationMessage, verificationFailed, verify, clearVerification } =
   useTurnstile(useRuntimeConfig().public.turnstileSiteKey, 'flatspace_submit')
-const route = useRoute()
-let timer: number | undefined
+const devQuery = import.meta.dev ? useFlatspaceDevQuery('submissions') : undefined
+const acceptsSubmissions = import.meta.dev
+const controller = new AbortController()
 
-const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
-const count = computed(() => {
-  let length = 0
-  for (const _ of segmenter.segment(caption.value)) length++
-  return length
-})
+const count = computed(() => captionLength(caption.value))
 const captionError = computed(() => {
   if (count.value > 128) return 'Keep the caption to 128 characters or fewer.'
   if (attempted.value && !caption.value.trim()) return 'Add a caption.'
@@ -56,7 +66,7 @@ async function choosePhoto() {
   if (picker.value?.files?.[0] === file) setPhoto(preview)
 }
 
-function submit() {
+async function submit() {
   if (busy.value || preparing.value || complete.value || !token.value) return
   attempted.value = true
   if (!decoded.value) {
@@ -65,25 +75,33 @@ function submit() {
     return
   }
   if (captionError.value) return captionField.value?.focus()
+  if (!iconId.value) return emojiField.value?.focus()
   if (!score.value) return dialog.value?.querySelector<HTMLInputElement>('input[name=score]')?.focus()
 
-  // M1 consumes the verification locally. Nothing is sent to a submission endpoint.
   busy.value = true
+  const submittedToken = token.value
   clearVerification()
-  const failOnce = import.meta.dev && route.query.flatspace === 'submit-error' && !failed.value
+  const query = failed.value ? undefined : devQuery?.value
   failed.value = false
-  timer = window.setTimeout(async () => {
-    busy.value = false
-    if (failOnce) {
-      failed.value = true
-      void verify()
-      return
+  try {
+    if (import.meta.dev) {
+      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(20000)])
+      await submitFlatspacePost({
+        picture: photo.value, caption: caption.value, iconId: iconId.value, score: score.value,
+      }, submittedToken, signal, query)
     }
+    if (controller.signal.aborted) return
     complete.value = true
-    setPhoto()
+    if (acceptsSubmissions) setPhoto()
     await nextTick()
     receipt.value?.focus()
-  }, 500)
+  } catch {
+    if (controller.signal.aborted) return
+    failed.value = true
+    void verify()
+  } finally {
+    busy.value = false
+  }
 }
 
 function wrapFocus(event: KeyboardEvent) {
@@ -107,7 +125,7 @@ onMounted(() => {
   void verify()
 })
 onBeforeUnmount(() => {
-  window.clearTimeout(timer)
+  controller.abort()
   setPhoto()
   dialog.value?.close()
 })
@@ -120,14 +138,15 @@ onBeforeUnmount(() => {
         <h2 id="photo-heading">Post a photo</h2>
         <button type="button" autofocus @click="emit('close')">Close <span aria-hidden="true">×</span></button>
       </header>
-      <p v-if="complete" ref="receipt" class="receipt" tabindex="-1" role="status">
-        Preview only — this would go to moderation. Nothing was uploaded.
-      </p>
+      <div v-if="complete" ref="receipt" :class="{ receipt: acceptsSubmissions }" tabindex="-1" role="status">
+        <template v-if="acceptsSubmissions">Thanks! Your photo is pending review.</template>
+        <FlatspacePost v-else class="finished-post" preview :post="{ picture: photo, caption, iconId, score }" />
+      </div>
       <form v-else novalidate :aria-busy="busy" @submit.prevent="submit">
         <div class="editor">
           <div class="preview">
             <FlatspacePost v-if="photo" :key="photo" preview
-              :post="{ picture: photo, caption: count <= 128 ? caption : '', iconId, score }"
+              :post="{ picture: photo, caption: count <= 128 ? caption : '', iconId, score: iconId ? score : undefined }"
               @load="decoded = true" @error="setPhoto(undefined, 'Couldn’t open this photo. Try another one.')" />
             <div class="photo-actions">
               <label class="picker">
@@ -162,11 +181,18 @@ onBeforeUnmount(() => {
             <fieldset :disabled="busy">
               <legend>Pick your icon</legend>
               <div class="options icons">
-                <label v-for="(icon, id) in flatspacePickerIcons" :key="id" :title="icon.label">
-                  <input v-model="iconId" type="radio" name="icon" :value="id" :aria-label="icon.label">
+                <label v-for="(emoji, id) in flatspacePickerIcons" :key="id">
+                  <input v-model="selection" type="radio" name="icon" :value="id" :aria-label="emoji ?? 'Flat Girl'">
                   <FlatspaceRating aria-hidden="true" :icon-id="id" :score="1" />
                 </label>
+                <label class="custom" :class="{ chosen: selection === 'custom' && iconId }">
+                  <input ref="emojiField" v-model="customEmoji" type="text" placeholder="+" autocomplete="off"
+                    aria-label="Custom emoji" title="Type or paste an emoji" :spellcheck="false"
+                    aria-describedby="emoji-error" :aria-invalid="emojiError"
+                    @focus="emojiField?.select()" @click="selectCustomEmoji" @input="selection = 'custom'">
+                </label>
               </div>
+              <p id="emoji-error" role="alert">{{ emojiError ? 'Enter one emoji or pick an icon.' : '' }}</p>
             </fieldset>
             <fieldset :disabled="busy">
               <legend>Rate it out of 5</legend>
@@ -174,13 +200,12 @@ onBeforeUnmount(() => {
                 <label v-for="n in [1, 2, 3, 4, 5]" :key="n">
                   <input v-model="score" type="radio" name="score" :value="n" :aria-label="n + ' out of 5'"
                     required aria-describedby="score-error" :aria-invalid="attempted && !score">
-                  {{ n }} <FlatspaceRating aria-hidden="true" :icon-id="iconId" :score="1" />
+                  {{ n }} <FlatspaceRating v-if="iconId" aria-hidden="true" :icon-id="iconId" :score="1" />
                 </label>
               </div>
               <p id="score-error" role="alert">{{ attempted && !score ? 'Choose a score.' : '' }}</p>
             </fieldset>
-            <p class="note"><strong>Preview only.</strong> Your photo stays on this device.
-              Our team chooses what goes on the wall and may edit captions.</p>
+            <p class="note">Our team chooses what goes on the wall and may edit captions.</p>
           </div>
         </div>
         <footer>
@@ -188,10 +213,10 @@ onBeforeUnmount(() => {
             <div ref="challenge" />
             <p role="status">{{ verificationMessage }}</p>
             <button v-if="verificationFailed" class="retry" type="button" @click="verify">Retry verification</button>
-            <p v-if="failed" role="alert">Couldn’t submit this preview. Try again.</p>
+            <p v-if="failed" role="alert">Couldn’t submit your photo. Please try again.</p>
           </div>
           <button type="submit" :aria-disabled="busy || preparing || !token">
-            {{ busy ? 'Submitting…' : failed ? 'Try again' : 'Simulate submission' }}
+            {{ busy ? 'Submitting…' : failed ? 'Try again' : acceptsSubmissions ? 'Submit for review' : 'Preview post' }}
           </button>
         </footer>
       </form>
@@ -219,7 +244,7 @@ header span { font-size: 1.15rem; vertical-align: middle; }
 .photo-actions { display: flex; align-items: center; justify-content: center; gap: .5rem; flex-wrap: wrap; }
 .picker { display: block; position: relative; }
 .picker:only-child { width: 100%; }
-.picker input, .options input {
+.picker input, .options input[type=radio] {
   position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0;
 }
 .picker:has(:focus-visible), .options label:has(:focus-visible) { outline: 2px solid #155dfc; outline-offset: 2px; }
@@ -247,21 +272,29 @@ textarea {
   textarea { field-sizing: content; min-height: calc(3lh + .9rem + 2px); resize: none; }
 }
 .options { display: grid; gap: .32rem; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: .35rem; }
-.icons { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+.icons { grid-template-columns: repeat(10, minmax(0, 1fr)); }
 .options label {
   position: relative; display: flex; align-items: center; justify-content: center; gap: .25rem; height: 2.65rem;
   border: 1px solid #a6bfe1; background: #f4f8ff; font-weight: bold;
 }
 .options .rating { margin: 0; }
+.icons .custom { border: 1px dashed #5178a8; background: white; }
+.custom input {
+  width: 100%; height: 100%; min-width: 0; text-align: center; padding: 0;
+  border: 0; outline: none; font-size: 1.25rem;
+}
+.custom input::placeholder { color: #1857b9; font-weight: bold; opacity: 1; }
+.custom:has([aria-invalid=true]) { border-color: #a51f12; }
 .options label:hover { background: #dfedff; }
-.options label:has(:checked) { border: 2px solid #1556b8; background: #fff0c5; }
-.options label:has(:checked)::after {
+.options label:is(:has(:checked), .chosen) { border: 2px solid #1556b8; background: #fff0c5; }
+.options label:is(:has(:checked), .chosen)::after {
   content: '✓'; background: #1556b8; color: white; position: absolute; right: -.2rem; top: -.35rem;
   font-size: .68rem; line-height: .9rem; width: .9rem; text-align: center; border-radius: 50%;
 }
 .note, .receipt { border: 1px dashed #c3a553; background: #fffbe3; padding: .55rem .75rem; }
 .note, footer { font-size: .875rem; }
 .receipt { margin: 1.25rem; }
+.finished-post { max-width: min(20rem, 48dvh); margin: 1.25rem auto; padding-inline: .75rem; }
 [role=alert], .over { color: #a51f12; font-weight: bold; font-size: .875rem; }
 [role=alert]:not(:empty) { margin-top: .35rem; }
 footer { padding: .75rem 1rem; gap: .5rem; flex-wrap: wrap; background: #e6eef9; border-top: 1px solid #a6bfe1; }
