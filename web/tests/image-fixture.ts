@@ -5,6 +5,8 @@ import { installSignupFixture } from './signup-fixture'
 
 export async function installImageFixture(context: BrowserContext) {
   await installSignupFixture(context)
+  // The static test server has no API. Flatspace-specific page routes override this empty feed.
+  await context.route('**/api/flatspace/posts*', route => route.fulfill({ json: { posts: [] } }))
   if (process.env.FLAT_GIRL_TEST_CDN !== 'true') return
   const root=process.env.FLAT_GIRL_TEST_IMAGE_ROOT
   if (!root) throw new Error('CDN fixture needs FLAT_GIRL_TEST_IMAGE_ROOT')

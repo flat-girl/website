@@ -1,6 +1,9 @@
 # Flatspace M2 — cloud API and local storefront
 
-**December 21, 2026 · Draft for review · Implementation pending**
+**December 22, 2026 · Beta rollout complete · Remaining live checks in M3**
+
+See the [infrastructure diagram](../INFRASTRUCTURE.md) and
+[rollout and recovery workflow](../workflows/20261221_FLATSPACE_M2.md).
 
 Submit a photo from the local storefront, review it through the private API,
 accept it and see it appear on both pages. Then take it down and check that
@@ -87,9 +90,9 @@ mock and [tests](../../web/tests/dev/flatspace.spec.ts) together.
    one WebP or JPEG at most 2,048 px on the long edge and 2 MiB. Use a worker
    where supported and canvas fallback. Preview the prepared image.
 2. Limit request size including form overhead. Verify Turnstile on the server
-   for the expected hostname and `flatspace_submit`. Use a real [local test
-   widget](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
-   for connected beta tests. Only mocks accept dummy tokens.
+   for the expected hostname and `flatspace_submit`. Use a dedicated
+   [local widget](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
+   and keep the signup widget for hosted traffic. Only mocks accept dummy tokens.
 3. Enforce the [same field rules](../../web/shared/utils/flatspace.ts) on the
    server. Accept one nonblank caption up to 128 visible characters, a picker
    key or one emoji, and an integer score from 1 to 5. Decode the image, check
@@ -148,11 +151,15 @@ can receive a manual position. A beta acceptance never moves data to production.
   separately from the [static page router](../../cloud/aws/lambda/edge-router.cjs).
   Keep admin routes out of the storefront proxy.
 
-## 6. Prove the workflow before handing off to M3
+## 6. Verification and M3 handoff
 
-Run the existing browser, AWS and tooling checks. Compare checkout failures
-with the [M1 baseline](flatspace-m1-plan.md#1-wire-in-the-page-and-landing-section).
-Then repeat these checks from both local builds against the deployed beta API.
+The live beta walkthrough verified submission, queue access, pending privacy,
+publication, takedown, restoration and caption editing. Keep the accepted post
+for the dashboard. No further CLI walkthrough is required.
+
+Use the following scenarios for M3 dashboard testing against the beta API.
+The [rollout record](../workflows/20261221_FLATSPACE_M2.md#evidence) lists
+which checks have already passed.
 
 - Submit from each page. Verify private review shows the image, IP and UTC
   upload time. Verify visitors cannot see a pending post or fetch its photo.
@@ -166,6 +173,14 @@ Then repeat these checks from both local builds against the deployed beta API.
   beta access cannot authorize moderation, and production preview blocks writes.
   Confirm the live production feed and hosted IP capture in M4.
 
-Record results and remaining issues here. Before first deployment, link the
-[dated workflow](../workflows/README.md) for provisioning and recovery.
-No infrastructure changes or live tests have been performed as part of this draft.
+### December 21 checks
+
+- AWS typecheck, 67 handler and infrastructure tests and example synthesis passed.
+- Web typecheck, 13 development Flatspace tests, 21 commerce tests, 11 signup
+  tests, the loopback proxy test and 107 Python tests passed. Two stale commerce
+  assertions now match the current loading and checkout labels.
+- Static generation passed for mock and beta targets. Browser runs passed
+  16 mock-build checks and 12 connected-build checks with fixture responses.
+  Both real local servers separately loaded the deployed beta feed.
+- The shared widget rejected the local hostnames. See the workflow for the
+  pending live checks. The production site and hosted API routing remain M4 work.

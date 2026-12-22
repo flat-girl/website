@@ -9,6 +9,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run dev',
+    env: { FLAT_GIRL_FLATSPACE_TARGET: 'mock' },
     url: 'http://127.0.0.1:3000',
     reuseExistingServer: !process.env.CI,
   },

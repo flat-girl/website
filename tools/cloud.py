@@ -81,7 +81,8 @@ def main():
         args.stack='beta';p['betaEnabled']=args.value=='true'
         write_json(ROOT/'cloud/aws/project.json',p)
     if not args.stack: parser.error('--stack is required')
-    if args.command=='deploy' and args.stack=='access' and not args.bootstrap:
+    admin_stack = args.stack in ('access', 'flatspace-access')
+    if args.command=='deploy' and admin_stack and not args.bootstrap:
         parser.error('Use --bootstrap for administrator-managed access setup')
     synth()
     template=ROOT/'cloud/aws/cdk.out'/f'{STACKS[args.stack]}.template.json'
@@ -95,13 +96,16 @@ def main():
             old={}
         print('\n'.join(difflib.unified_diff(json.dumps(old,indent=2,sort_keys=True).splitlines(),json.dumps(proposed,indent=2,sort_keys=True).splitlines(),fromfile='deployed',tofile='proposed')))
         return
-    if not (args.stack=='access' and args.bootstrap): aws.writer()
+    if not (admin_stack and args.bootstrap): aws.writer()
     # Run through CloudFormation with the reviewed dedicated execution role; no implicit stack dependencies.
     command=['aws','--profile',args.profile,'--region',p['region'],'--no-cli-pager','cloudformation','deploy',
              '--stack-name',STACKS[args.stack],'--template-file',str(template),'--no-fail-on-empty-changeset']
-    if args.stack=='access':command+=['--capabilities','CAPABILITY_NAMED_IAM']
+    if admin_stack:command+=['--capabilities','CAPABILITY_NAMED_IAM']
     else:command+=['--role-arn',f"arn:aws:iam::{p['account']}:role/flat-girl-cloudformation"]
     if args.read_only: raise ValueError('--read-only forbids deployment')
+    if args.stack in ('flatspace-beta', 'flatspace-production'):
+        from flatspace import publish_code
+        command += ['--parameter-overrides', 'CodeKey=' + publish_code(aws)]
     subprocess.run(command,check=True,env=aws.env)
     aws.call('cloudformation','update-termination-protection',StackName=STACKS[args.stack],EnableTerminationProtection=True)
     print(f'{STACKS[args.stack]} deployed; publication and live verification are separate.')

@@ -20,7 +20,7 @@ def main():
     (ROOT/'.deploy').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='cdn-check-',dir=ROOT/'.deploy') as temporary:
         root=Path(temporary)
-        ignore=shutil.ignore_patterns('node_modules','.nuxt','.output','.venv','__pycache__','test-results','playwright-report')
+        ignore=shutil.ignore_patterns('.env', '.env.*', 'node_modules','.nuxt','.output','.venv','__pycache__','test-results','playwright-report')
         for directory in ['web','tools']:shutil.copytree(ROOT/directory,root/directory,ignore=ignore)
         # Nuxt's server import maps resolve against real module paths. A directory
         # symlink would share generated caches and resolve imports in the original app.
@@ -30,7 +30,7 @@ def main():
         (root/'images').mkdir()
         for name in ['manifest.json','recipes.json']:shutil.copyfile(ROOT/'images'/name,root/'images'/name)
         write_json(root/'.deploy/images.ready.json',dict(version=1,account='111111111111',origin='https://fixture.cloudfront.net',planDigest=expected['digest'],objects=objects))
-        env=dict(os.environ,FLAT_GIRL_IMAGE_MODE='cdn',FLAT_GIRL_NOINDEX='true',FLAT_GIRL_TEST_CDN='true',FLAT_GIRL_TEST_IMAGE_ROOT=str(ROOT/'images/processed'))
+        env=dict(os.environ,FLAT_GIRL_FLATSPACE_TARGET='mock',FLAT_GIRL_IMAGE_MODE='cdn',FLAT_GIRL_NOINDEX='true',FLAT_GIRL_TEST_CDN='true',FLAT_GIRL_TEST_IMAGE_ROOT=str(ROOT/'images/processed'))
         for command in [['npm','run','typecheck','--prefix','web'],['npm','run','generate','--prefix','web']]:
             result=subprocess.run(command,cwd=root,env=env,capture_output=True,text=True)
             if result.returncode:raise RuntimeError(result.stdout[-3000:]+result.stderr[:4000]+result.stderr[-1000:])

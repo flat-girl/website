@@ -1,7 +1,8 @@
+import { flatspaceProxy } from '../../../../scripts/flatspace-proxy'
 import { flatspacePosts } from '#shared/flatspaceSamples'
 
 export default defineEventHandler(async event => {
-  if (!import.meta.dev) throw createError({ statusCode: 404 })
+  if (useRuntimeConfig(event).public.flatspaceTarget !== 'mock') return flatspaceProxy(event.node.req, event.node.res)
   setHeader(event, 'cache-control', 'no-store')
   const { scenario, limit } = getQuery(event)
   if (scenario === 'slow') await new Promise(resolve => setTimeout(resolve, 2000))

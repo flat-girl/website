@@ -1,12 +1,23 @@
 import { env } from 'node:process'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { policyLinks } from './app/content/storefront'
 
 const faviconVersion = createHash('sha256')
   .update(readFileSync(new URL('./public/favicon.ico', import.meta.url)))
   .digest('hex').slice(0, 12)
+
+const target = env.FLAT_GIRL_FLATSPACE_TARGET ?? 'beta'
+if (!['beta', 'production', 'mock'].includes(target)) throw Error('Unknown Flatspace target')
+const hosted = env.FLAT_GIRL_FLATSPACE_HOSTED === 'true'
+if (hosted && target === 'mock') throw Error('Mock Flatspace cannot be deployed')
+const flatspaceTarget = !hosted && target === 'production' ? 'production-preview' : target
+// The isolated storefront fixture has no cloud/ directory and uses the mock key.
+const signupConfig = new URL('../cloud/signup.json', import.meta.url)
+const signupSiteKey = existsSync(signupConfig) ? JSON.parse(readFileSync(signupConfig, 'utf8')).turnstileSiteKey : ''
+const flatspaceSiteKey = hosted ? env.FLAT_GIRL_TURNSTILE_SITE_KEY || ''
+  : target === 'mock' ? '1x00000000000000000000AA' : env.FLAT_GIRL_FLATSPACE_SITE_KEY || signupSiteKey
 
 const commerceSource = env.FLAT_GIRL_COMMERCE_SOURCE || 'local'
 if (!['local', 'shopify'].includes(commerceSource)) throw new Error('FLAT_GIRL_COMMERCE_SOURCE must be local or shopify')
@@ -25,11 +36,14 @@ const checkoutHosts = 'tepwtx-zw.myshopify.com,flatgirl.myshopify.com,shopify.fl
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-05',
+  alias: { '#flatspace-samples': fileURLToPath(new URL(target === 'mock'
+    ? './app/dev/flatspaceSamples.ts' : './app/dev/noSamples.ts', import.meta.url)) },
   devtools: { enabled: false },
   runtimeConfig: {
     // Private Storefront token never enters public runtime config.
     shopifyStorefrontToken: '',
     public: {
+      flatspaceTarget, flatspaceSiteKey,
       signupEndpoint: env.FLAT_GIRL_SIGNUP_ENDPOINT || '',
       turnstileSiteKey: env.FLAT_GIRL_TURNSTILE_SITE_KEY || '',
       storefrontMode: env.FLAT_GIRL_STOREFRONT_MODE || 'waitlist',

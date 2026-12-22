@@ -8,6 +8,8 @@ import tempfile
 from prepare_images import ROOT, write_json
 
 STACKS=dict(admin='FlatGirlAdmin',access='FlatGirlAccess',certificates='FlatGirlCertificates',images='FlatGirlImages',beta='FlatGirlBetaSite',production='FlatGirlProductionSite')
+STACKS.update({'flatspace-access':'FlatGirlFlatspaceAccess','flatspace-beta':'FlatGirlBetaFlatspace',
+               'flatspace-production':'FlatGirlProductionFlatspace'})
 STACKS.update({'signup-beta':'FlatGirlBetaSignup','signup-production':'FlatGirlProductionSignup'})
 
 def project():

@@ -7,6 +7,11 @@ const dialog = ref<HTMLDialogElement>()
 const picker = ref<HTMLInputElement>()
 const captionField = ref<HTMLTextAreaElement>()
 const receipt = ref<HTMLElement>()
+const config = useRuntimeConfig().public
+const mock = config.flatspaceTarget === 'mock'
+let prepared: Blob | undefined
+let requestId = ''
+let lastEntry = ''
 const photo = ref('')
 const decoded = ref(false)
 const preparing = ref(false)
@@ -32,9 +37,9 @@ const busy = ref(false)
 const failed = ref(false)
 const complete = ref(false)
 const { challenge, token, verificationMessage, verificationFailed, verify, clearVerification } =
-  useTurnstile(useRuntimeConfig().public.turnstileSiteKey, 'flatspace_submit')
-const devQuery = import.meta.dev ? useFlatspaceDevQuery('submissions') : undefined
-const acceptsSubmissions = import.meta.dev
+  useTurnstile(config.flatspaceSiteKey, 'flatspace_submit')
+const devQuery = import.meta.dev && mock ? useFlatspaceDevQuery('submissions') : undefined
+const acceptsSubmissions = !mock || import.meta.dev
 const controller = new AbortController()
 
 const count = computed(() => captionLength(caption.value))
@@ -47,6 +52,8 @@ const captionError = computed(() => {
 function setPhoto(file?: Blob, error = '') {
   preparing.value = false
   if (photo.value) URL.revokeObjectURL(photo.value)
+  prepared = file
+  requestId = ''
   photo.value = file ? URL.createObjectURL(file) : ''
   decoded.value = false
   photoError.value = error
@@ -63,13 +70,18 @@ async function choosePhoto() {
   decoded.value = false
   // Keep the original as a fallback if the browser cannot run the color transform.
   const preview = await flatspacePreview(file).catch(() => file)
-  if (picker.value?.files?.[0] === file) setPhoto(preview)
+  try {
+    const result = await prepareFlatspacePhoto(preview)
+    if (picker.value?.files?.[0] === file && !controller.signal.aborted) setPhoto(result)
+  } catch {
+    if (picker.value?.files?.[0] === file) setPhoto(undefined, 'Couldn’t open this photo. Try another one.')
+  }
 }
 
 async function submit() {
   if (busy.value || preparing.value || complete.value || !token.value) return
   attempted.value = true
-  if (!decoded.value) {
+  if (!decoded.value || !prepared) {
     if (!photo.value && !photoError.value) photoError.value = 'Choose a photo.'
     picker.value?.focus()
     return
@@ -84,11 +96,13 @@ async function submit() {
   const query = failed.value ? undefined : devQuery?.value
   failed.value = false
   try {
-    if (import.meta.dev) {
-      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(20000)])
-      await submitFlatspacePost({
-        picture: photo.value, caption: caption.value, iconId: iconId.value, score: score.value,
-      }, submittedToken, signal, query)
+    if (acceptsSubmissions) {
+      const entry = { caption: caption.value, iconId: iconId.value, score: score.value }
+      const serialized = JSON.stringify(entry)
+      if (!requestId || lastEntry !== serialized) requestId = crypto.randomUUID()
+      lastEntry = serialized
+      const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(25000)])
+      await submitFlatspacePost(entry, prepared, requestId, submittedToken, signal, query)
     }
     if (controller.signal.aborted) return
     complete.value = true
@@ -205,7 +219,9 @@ onBeforeUnmount(() => {
               </div>
               <p id="score-error" role="alert">{{ attempted && !score ? 'Choose a score.' : '' }}</p>
             </fieldset>
-            <p class="note">Our team chooses what goes on the wall and may edit captions.</p>
+            <p class="note">Our team chooses what goes on the wall and may edit captions.
+              <template v-if="!mock">Share only photos you have permission to publish. We save your IP for abuse reports.
+                <NuxtLink to="/policies/contact-information/">Request removal</NuxtLink>.</template></p>
           </div>
         </div>
         <footer>

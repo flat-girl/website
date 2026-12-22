@@ -106,7 +106,13 @@ def validate_output(public, commerce, environment, signup=None, private_values=(
             expected = commerce
         if any(actual.get(field) != expected[field] for field in FIELDS):
             raise ValueError('Generated commerce runtime differs from manifest')
-        if set(actual) != {*FIELDS, 'signupEndpoint', 'turnstileSiteKey'}:
+        fields = {*FIELDS, 'signupEndpoint', 'turnstileSiteKey'}
+        # Older archived builds predate the connected Flatspace feed.
+        if 'flatspaceTarget' in actual:
+            fields.update(('flatspaceTarget', 'flatspaceSiteKey'))
+            if actual['flatspaceTarget'] != environment or actual.get('flatspaceSiteKey') != actual.get('turnstileSiteKey'):
+                raise ValueError('Flatspace settings do not match the destination')
+        if set(actual) != fields:
             raise ValueError('Unexpected public runtime fields')
         if signup is not None and (actual.get('signupEndpoint') != signup['endpoint'] or actual.get('turnstileSiteKey') != signup['siteKey']):
             raise ValueError('Generated signup runtime differs from destination')

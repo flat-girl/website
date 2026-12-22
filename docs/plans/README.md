@@ -4,8 +4,9 @@ Start with the [implementation roadmap](IMPLEMENTATION-PLAN.md).
 
 The [Flatspace integration plan](flatspace-integration-plan.md) covers four
 milestones. [M1 — storefront and submission dialog](flatspace-m1-plan.md) is
-complete. Review [M2 — cloud API and local storefront](flatspace-m2-plan.md)
-next. M3 integrates the admin panel and M4 covers beta and production release.
+complete. [M2 — cloud API and local storefront](flatspace-m2-plan.md)
+is deployed to beta. M3 integrates the admin panel and covers the remaining
+live checks. M4 covers hosted beta and production release.
 
 For ecommerce work, use the [Shopify integration plan](shopify-integration-plan.md).
 Its next session is local storefront UI with mocks, followed by separately scoped

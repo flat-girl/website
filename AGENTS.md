@@ -1,5 +1,12 @@
 # Repository instructions
 
+## Infrastructure diagram
+
+Keep the Mermaid diagram in [docs/INFRASTRUCTURE.md](docs/INFRASTRUCTURE.md)
+current whenever you change infrastructure we maintain, including services,
+storage, environment boundaries, access and data flows. Update the diagram in
+the same change and distinguish pending rollout from deployed behavior.
+
 ## Deployment documentation
 
 Before writing or changing deployment instructions, read [docs/README.md](docs/README.md)

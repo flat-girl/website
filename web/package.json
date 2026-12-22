@@ -16,7 +16,7 @@
     "dev": "nuxt dev --host 0.0.0.0",
     "pregenerate": "npm run images:prepare",
     "generate": "nuxt generate",
-    "preview": "python3 -m http.server 3000 --bind 127.0.0.1 --directory .output/public",
+    "preview": "node --env-file-if-exists=.env scripts/preview.mjs",
     "postinstall": "nuxt prepare",
     "pretypecheck": "npm run images:prepare",
     "typecheck": "nuxt typecheck",
@@ -36,6 +36,7 @@
   "devDependencies": {
     "@playwright/test": "1.63.0",
     "@types/node": "24.19.2",
+    "sirv": "3.0.2",
     "typescript": "6.0.3",
     "vue-tsc": "3.3.14"
   }

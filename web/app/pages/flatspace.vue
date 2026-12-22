@@ -2,6 +2,7 @@
 import flatspaceTitle from '~/assets/images/flatspace-title.svg'
 import { profile } from '~/content/flatspace'
 
+const readOnly = useRuntimeConfig().public.flatspaceTarget === 'production-preview'
 const portrait = useImages().find(image => image.id === 'sarah-icon')
 const { posts, state, retry } = useFlatspaceFeed('wall')
 const composer = useTemplateRef('composer')
@@ -29,7 +30,7 @@ useHead({
         <section aria-labelledby="profile-name">
           <div class="profile-header">
             <h2 id="profile-name">{{ profile.name }}</h2>
-            <button class="shortcut" type="button" aria-haspopup="dialog" :disabled="!composer" @click="composer?.open($event)">Post a photo</button>
+            <button v-if="!readOnly" class="shortcut" type="button" aria-haspopup="dialog" :disabled="!composer" @click="composer?.open($event)">Post a photo</button>
           </div>
           <div class="profile">
             <img v-if="portrait" :src="portrait.src" :srcset="portrait.srcset" sizes="144px" width="144" height="144" alt="">
@@ -74,7 +75,8 @@ useHead({
         <section id="wall" tabindex="-1" aria-labelledby="wall-title">
           <div class="wall-header">
             <h2 id="wall-title">The wall</h2>
-            <FlatspacePostPhoto ref="composer" />
+            <span v-if="readOnly">Production preview · read only</span>
+            <FlatspacePostPhoto v-else ref="composer" />
           </div>
           <div v-if="posts.length" class="posts">
             <FlatspacePost v-for="post in posts" :key="post.picture" :post="post" />

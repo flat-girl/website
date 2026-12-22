@@ -1,5 +1,5 @@
 import { useFlatspaceDevQuery } from '~/dev/flatspace'
-import { flatspacePosts } from '#shared/flatspaceSamples'
+import { samples } from '#flatspace-samples'
 import type { FlatspacePost } from '#shared/utils/flatspace'
 import { landingLimit } from '~/content/flatspace'
 
@@ -10,7 +10,6 @@ export function useFlatspaceFeed(surface: 'landing' | 'wall') {
   let current: AbortController | undefined
 
   async function load(query = '') {
-    if (!import.meta.dev) return
     current?.abort()
     const controller = new AbortController()
     current = controller
@@ -27,16 +26,13 @@ export function useFlatspaceFeed(surface: 'landing' | 'wall') {
     }
   }
 
-  if (import.meta.dev) {
-    const query = useFlatspaceDevQuery('posts')
+  const mock = useRuntimeConfig().public.flatspaceTarget === 'mock'
+  if (import.meta.dev || !mock) {
+    const query = import.meta.dev && mock ? useFlatspaceDevQuery('posts') : ref('')
     onMounted(() => watch(query, load, { immediate: true }))
     onBeforeUnmount(() => current?.abort())
   } else {
-    // Prerender with Vite's hashed URLs. Static hosting has no mock API.
-    const assets = import.meta.glob<string>('../assets/flatspace/*.webp', { eager: true, import: 'default' })
-    posts.value = flatspacePosts.slice(0, limit).map(post => ({
-      ...post, picture: assets['../assets/flatspace/' + post.picture]!,
-    }))
+    posts.value = samples.slice(0, limit)
     state.value = posts.value.length ? 'ready' : 'empty'
   }
   return { posts, state, retry: () => load() }

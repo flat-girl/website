@@ -10,6 +10,9 @@ No AWS-specific skill was found in installed Codex/plugin/shared skill directori
 The implementation uses AWS CLI v2, CDK, official AWS documentation, and the local
 Big Naturals/FishLamps reference code.
 
+Flatspace has a separate administrator-managed access stack. See the
+[Flatspace rollout](workflows/20261221_FLATSPACE_M2.md) for its role changes.
+
 ## 1. Review the configuration and access template
 
 On a fresh checkout, copy `cloud/aws/project.example.json` to

@@ -9,7 +9,13 @@ Run `make help` to list the operator commands. The root Makefile calls the Pytho
 tools through uv; there are no shell-wrapper scripts. AWS targets require an
 explicit `PROFILE`, and site targets also require `SITE_ENV`.
 
-The architecture uses eight stacks: access, shared certificate, shared images,
+See the [infrastructure diagram](INFRASTRUCTURE.md) and the
+[Flatspace M2 workflow](workflows/20261221_FLATSPACE_M2.md). Flatspace adds
+an access stack and two service stacks. Only the access and beta service
+stacks are deployed. The isolated beta photo bucket is unversioned so
+permanent deletion removes the stored photo.
+
+The original architecture uses eight stacks: access, shared certificate, shared images,
 beta site, production site, beta signup, production signup, and admin. Five private/versioned S3 buckets hold sources plus
 release archives, processed variants, beta, production, and admin. Four CloudFront
 distributions expose the two public-site environments, processed images, and admin. Production and

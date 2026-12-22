@@ -184,27 +184,49 @@ run `npm ci --prefix web` and `print/editor/wordart/setup-wordart.sh` once.
 
 ### Flatspace
 
-Edit the profile and landing limit in [flatspace.ts](../web/app/content/flatspace.ts)
-and the ordered [sample feed](../web/shared/flatspaceSamples.ts) shared by both builds.
+Local Nuxt and static preview default to the beta API. Set
+`FLATSPACE_BETA_CREDENTIAL='username:password'` in ignored `web/.env` using
+the existing beta site login. The loopback proxy adds it server-side. Use
+the [M2 workflow](workflows/20261221_FLATSPACE_M2.md) for initial setup and
+the [moderator client](ADMIN.md#flatspace-moderator-client) to review posts.
 
-On the development server, choose **Post a photo** on either page. Select one
-image up to 20 MiB and add a caption of up to 128 characters. Choose a preset
-or use **+** to type or paste one emoji. Pick a score and select **Submit for review**. The [client](../web/app/utils/flatspaceApi.ts)
-re-encodes the preview with a 2,048 px longest edge and a 2 MiB cap. The
-[Nuxt mock](../web/server/dev/api/flatspace/) accepts the Turnstile test token,
-receives a temporary copy of the image and records a pending entry. The mock
-keeps up to 32 uploads in memory for up to 15 minutes or until the server
-restarts. Pending entries never appear on the landing page or wall.
+Set `FLAT_GIRL_FLATSPACE_SITE_KEY` in `web/.env` to the dedicated local
+widget's public key. The beta API checks the hostname and action
+`flatspace_submit` using the matching secret in SSM. Leaving the key blank
+falls back to the hosted signup widget, which rejects local hostnames.
+The dev signup form keeps its independent test widget. Restart Nuxt after
+changing the key or target. For static preview, regenerate and restart preview.
 
-Generated pages use **Preview post** to show the finished card. The photo and caption stay in
-the browser and no Flatspace API is required.
+```sh
+npm run dev --prefix web -- --host 127.0.0.1
+npm run generate --prefix web
+FLAT_GIRL_TEST_PORT=3001 npm run preview --prefix web
+```
 
-In development, append `?flatspace=empty`, `?flatspace=error` or `?flatspace=slow`
-to either page to try an empty feed, a failed load with retry on the wall,
-or a two-second delay. With `?flatspace=submit-error`, the first valid
-submission in each dialog fails. Retry uses a fresh Turnstile token and
-keeps the entry intact. Run the browser checks from the repository root with
-`FLAT_GIRL_COMMERCE_SOURCE=local npm run test:flatspace:dev --prefix web`.
+Use separate terminals for dev and preview. The local production preview
+requires `FLAT_GIRL_FLATSPACE_TARGET=production` and the production stack's
+`FLATSPACE_PRODUCTION_API` after M4. It blocks submissions. To try sample
+posts instead, set `FLAT_GIRL_FLATSPACE_TARGET=mock` before starting dev
+or generating and serving the static build. The mock dev form simulates a
+pending receipt. Generated mock builds preview a card in the browser.
+
+Edit profile copy in [flatspace.ts](../web/app/content/flatspace.ts).
+On the profile, choose **Post a photo**, select one image up to 20 MiB,
+write up to 128 characters and choose a rating. The browser prepares one
+WebP or JPEG up to 2 MiB and 2,048 px on its longest edge. A connected
+submission sends the photo and fields together. Only accepted photos appear
+on the wall and the first five appear on the landing page.
+
+In mock development, append `?flatspace=empty`, `?flatspace=error` or
+`?flatspace=slow` to test feed states. With `?flatspace=submit-error` the
+first submission fails and retry keeps the entry. The dev browser suite
+starts its own mock server when the test port is free.
+
+```sh
+FLAT_GIRL_COMMERCE_SOURCE=local npm run test:flatspace:dev --prefix web
+FLAT_GIRL_FLATSPACE_TARGET=mock npm run generate --prefix web
+FLAT_GIRL_TEST_PORT=3001 npm run test:e2e --prefix web
+```
 
 ## Checks
 

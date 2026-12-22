@@ -31,7 +31,7 @@ export class Access extends Base {
     const operator=new iam.Role(this,'Operator',{roleName:'flat-girl-operator',assumedBy:trust,maxSessionDuration: undefined})
     if(human) human.addToPolicy(new iam.PolicyStatement({actions:['sts:AssumeRole'],resources:[operator.roleArn]}))
     const statement=(actions:string[],resources:string[],conditions?:Record<string,any>)=>new iam.PolicyStatement({actions,resources,conditions})
-    const stackArns=Object.entries(stacks).filter(([key])=>key!=='access').map(([,name])=>`arn:aws:cloudformation:${p.region}:${p.account}:stack/${name}/*`)
+    const stackArns=Object.entries(stacks).filter(([key])=>key!=='access' && !key.startsWith('flatspace-')).map(([,name])=>`arn:aws:cloudformation:${p.region}:${p.account}:stack/${name}/*`)
     operator.addToPolicy(statement(['cloudformation:*'],stackArns))
     operator.addToPolicy(statement(['iam:PassRole'],[execution.roleArn],{StringEquals:{'iam:PassedToService':'cloudformation.amazonaws.com'}}))
     operator.addToPolicy(statement(['cloudfront:DescribeKeyValueStore'],[`arn:aws:cloudfront::${p.account}:key-value-store/*`]))

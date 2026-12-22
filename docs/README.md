@@ -8,6 +8,7 @@ repository root, even when the guide is inside `docs/workflows/`.
 | Guide | Use it for |
 | --- | --- |
 | [Development](DEVELOPMENT.md) | Local setup, frontend checks, images, and previews |
+| [Infrastructure diagram](INFRASTRUCTURE.md) | Mermaid overview of services, storage and access paths |
 | [AWS hosting](HOSTING.md) | Infrastructure layout and AWS tooling |
 | [Access](ACCESS.md) | Profiles, permissions, and operator setup |
 | [Deployment](DEPLOYMENT.md) | Publishing, verification, and rollback |

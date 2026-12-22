@@ -1,10 +1,12 @@
 <script setup lang="ts">
+const readOnly = useRuntimeConfig().public.flatspaceTarget === 'production-preview'
 const ready = ref(false)
 const showing = ref(false)
 let opener: HTMLElement | null
 onMounted(() => { ready.value = true })
 
 function open(event: MouseEvent) {
+  if (readOnly) return
   opener = event.currentTarget as HTMLElement
   showing.value = true
 }
@@ -18,7 +20,7 @@ async function close() {
 </script>
 
 <template>
-  <button type="button" class="post" aria-haspopup="dialog" :disabled="!ready" @click="open">
+  <button v-if="!readOnly" type="button" class="post" aria-haspopup="dialog" :disabled="!ready" @click="open">
     <svg width="18" height="16" viewBox="0 0 18 16" fill="currentColor" aria-hidden="true">
       <path fill-rule="evenodd" d="M0 3h5l1-2h6l1 2h5v12H0z M13 9a4 4 0 1 0-8 0 4 4 0 1 0 8 0M2 5h3v1H2z" />
       <circle cx="9" cy="9" r="2.5" />

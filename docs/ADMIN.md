@@ -205,3 +205,30 @@ uses the previous reviewed admin template. Cache data is disposable; source data
 must never be purged as a dashboard recovery action. Rotate credentials with
 `make admin-auth PROFILE=flat-girl`, then verify both old rejection and new access
 after 60 seconds. Browser Basic Auth has no reliable application logout button.
+
+## Flatspace moderator client
+
+M2 provides an authenticated client for the [beta service](workflows/20261221_FLATSPACE_M2.md).
+The dashboard controls follow in M3. The client reads the API origin from the
+selected stack using the project AWS profile. It prompts for the existing
+admin login privately. The beta site password cannot authorize moderation.
+
+```sh
+uv run --locked --project tools python tools/flatspace.py list --workspace beta
+uv run --locked --project tools python tools/flatspace.py show ID --workspace beta
+uv run --locked --project tools python tools/flatspace.py preview ID --workspace beta --output .local/review.webp
+uv run --locked --project tools python tools/flatspace.py edit ID --workspace beta --caption 'Queen of the couch' --status accepted
+uv run --locked --project tools python tools/flatspace.py edit ID --workspace beta --position 0
+uv run --locked --project tools python tools/flatspace.py edit ID --workspace beta --position auto
+uv run --locked --project tools python tools/flatspace.py edit ID --workspace beta --status declined
+uv run --locked --project tools python tools/flatspace.py edit ID --workspace beta --status pending
+```
+
+Replace `ID` with the submission ID. List defaults to pending. Use
+`--status accepted` or `--status declined` to inspect the other lists. Show
+includes the private source IP and upload timestamp. Keep its output and
+preview files private. Decline hides the post and removes its manual
+position. Restore to pending before accepting again. For permanent deletion
+use `uv run --locked --project tools python tools/flatspace.py delete ID --workspace beta --permanent`.
+This removes the stored photo and metadata including the IP. It cannot
+remove copies already downloaded by a browser or saved locally.

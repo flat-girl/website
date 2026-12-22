@@ -120,6 +120,7 @@ def build(aws,env):
             raise ValueError('Enable and verify the matching signup backend before building the enabled form')
     settings=build_environment(dict(os.environ,FLAT_GIRL_IMAGE_MODE='cdn',FLAT_GIRL_NOINDEX=str(noindex).lower()),signup)
     settings=commerce_build.build_environment(settings,commerce)
+    settings.update(FLAT_GIRL_FLATSPACE_TARGET=env, FLAT_GIRL_FLATSPACE_HOSTED='true')
     subprocess.run(['npm','run','generate','--prefix','web','--','--dotenv','/dev/null'],cwd=ROOT,env=settings,check=True)
     public=output/'public'
     commerce_build.validate_output(public,commerce,env,signup,private_values=[v for k,v in os.environ.items() if 'TOKEN' in k and 'PUBLIC' not in k])

@@ -1,6 +1,6 @@
 # Flatspace integration plan
 
-**Updated December 21, 2026 · [M1](flatspace-m1-plan.md) complete · [M2 plan](flatspace-m2-plan.md) in review**
+**Updated December 22, 2026 · [M1](flatspace-m1-plan.md) complete · [M2](flatspace-m2-plan.md) beta backend deployed**
 
 Flatspace is a curated wall of funny Flat Girl photos. Each post pairs one image
 with a caption of up to 128 characters and a playful rating out of five.
@@ -132,4 +132,6 @@ linked from the relevant milestone plans.
 - **M2** enforces caption-only edits in the API. **M3** exposes them in admin.
   Preserve the submitted picture, score and icon.
 
-**Next handoff** — Review the [M2 service and integration plan](flatspace-m2-plan.md) before implementation.
+**Next handoff** — Plan the M3 admin panel using the existing beta post.
+The [M2 rollout record](../workflows/20261221_FLATSPACE_M2.md) distinguishes
+verified behavior from the live checks pending for M3.

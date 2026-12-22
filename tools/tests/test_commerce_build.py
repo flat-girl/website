@@ -40,6 +40,20 @@ class CommerceBuildTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             commerce.public_settings({'FLAT_GIRL_STOREFRONT_MODE': 'commerce'}, 'beta')
 
+    def test_flatspace_runtime_must_match_the_hosted_site(self):
+        with tempfile.TemporaryDirectory() as directory:
+            public, manifest = self.artifact(Path(directory))
+            def check(target, site_key=''):
+                fields = f'flatspaceTarget:"{target}",flatspaceSiteKey:"{site_key}",'
+                (public / 'index.html').write_text(self.html.replace('public:{', 'public:{' + fields))
+                commerce.validate_output(public, manifest['commerce'], 'beta', manifest['signup'])
+            check('beta')
+            for target in ('mock', 'production', 'production-preview'):
+                with self.assertRaisesRegex(ValueError, 'Flatspace settings'):
+                    check(target)
+            with self.assertRaisesRegex(ValueError, 'Flatspace settings'):
+                check('beta', 'other-key')
+
     def test_unsafe_overrides_and_private_credentials_are_rejected(self):
         for overrides in [dict(NUXT_PUBLIC_COMMERCE_SOURCE='local'), dict(NUXT_PUBLIC_COMMERCE_ENDPOINT='/api/commerce'),
                           dict(FLAT_GIRL_COMMERCE_ENDPOINT='https://localhost'), dict(NUXT_PUBLIC_CHECKOUT_HOSTS='evil.example'),

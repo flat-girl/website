@@ -67,7 +67,7 @@ test('low and unknown inventory never invent a stock count', async ({ page }) =>
 
 test('loading never flashes signup', async ({ page }) => {
   await page.goto('/?commerce=slow')
-  await expect(page.getByText('Checking availability…')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: '🤖 LOADING 🤖' })).toBeVisible()
   await expect(page.getByLabel('Email address')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Buy now', exact: true })).toBeEnabled()
 })
@@ -118,7 +118,7 @@ test('mock checkout receives selected quantity once and cannot place an order', 
     for (let i = 0; i < 2; i++) form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
   })
   expect((await sent).postDataJSON()).toEqual({ quantity: 2, expectedUnitPrice: { amount: '60.00', currencyCode: 'USD' } })
-  await expect(page.getByRole('button', { name: 'Opening checkout…' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Starting checkout…' })).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Increase quantity' })).toBeDisabled()
   await expect(page.getByRole('heading', { name: 'Mock checkout' })).toBeVisible()
   await expect(page.getByText('2 blankets selected.')).toBeVisible()

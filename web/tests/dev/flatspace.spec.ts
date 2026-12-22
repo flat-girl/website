@@ -2,6 +2,13 @@ import { existsSync, readFileSync } from 'node:fs'
 import { expect, test, type Request } from '@playwright/test'
 import { createWidgetScript } from '../signup-fixture'
 
+async function submitted(request: Request) {
+  const data = await new Response(new Uint8Array(request.postDataBuffer()!), {
+    headers: { 'content-type': request.headers()['content-type']! },
+  }).formData()
+  return Object.fromEntries(data)
+}
+
 const testToken = 'XXXX.DUMMY.TOKEN.XXXX'
 
 test.beforeEach(async ({ context }) => {
@@ -192,17 +199,14 @@ test('validate a photo, caption and whole score, then submit to the local API', 
   await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden')
   await expect(page.locator('#wall figure')).toHaveCount(3)
   expect(writes.map(request => [request.method(), new URL(request.url()).pathname])).toEqual([
-    ['POST', '/api/flatspace/uploads'],
-    ['PUT', expect.stringMatching(/^\/api\/flatspace\/uploads\/[a-f0-9-]+$/)],
     ['POST', '/api/flatspace/submissions'],
   ])
-  const bytes = writes[1]!.postDataBuffer()!
-  expect(bytes.length).toBeLessThanOrEqual(2 * 1024 * 1024)
-  expect(bytes.equals(readFileSync('app/assets/flatspace/couch_time.webp'))).toBe(false)
-  expect(writes[0]!.postDataJSON()).toEqual({ bytes: bytes.length, contentType: 'image/webp', turnstileToken: testToken })
-  expect(writes[2]!.postDataJSON()).toEqual({
-    uploadId: writes[1]!.url().split('/').pop(), caption: 'a'.repeat(128), iconId: 'couch', score: 5,
-  })
+  const data = await submitted(writes[0]!)
+  expect(data).toMatchObject({ caption: 'a'.repeat(128), iconId: 'couch', score: '5', turnstileToken: testToken })
+  const photoBody = data.picture as File
+  expect(photoBody.type).toBe('image/webp')
+  expect(photoBody.size).toBeLessThanOrEqual(2 * 1024 * 1024)
+  expect(Buffer.from(await photoBody.arrayBuffer()).equals(readFileSync('app/assets/flatspace/couch_time.webp'))).toBe(false)
   await page.reload()
   await expect(page.locator('#wall figure')).toHaveCount(3)
 })
@@ -312,20 +316,12 @@ test('the mock keeps a validated submission pending and out of both feeds', asyn
   const original = (await (await request.get(feed)).json()).posts
   expect(original.map((post: any) => post.score)).toEqual([4, 5, 5])
   const image = readFileSync('app/assets/flatspace/couch_time.webp')
-  const grant = { contentType: 'image/webp', bytes: image.length, turnstileToken: testToken }
-  const authorize = (data: object) => request.post('/api/flatspace/uploads', { data })
-  expect((await authorize({ ...grant, turnstileToken: 'invalid' })).status()).toBe(403)
-  expect((await authorize({ ...grant, bytes: 2 * 1024 * 1024 + 1 })).status()).toBe(413)
-  expect((await authorize({ ...grant, contentType: 'text/plain' })).status()).toBe(400)
-  const { uploadId, uploadUrl } = await (await authorize(grant)).json()
-  const put = (data: Buffer) => request.put(uploadUrl, { data, headers: { 'content-type': grant.contentType } })
-  const entry = { uploadId, caption: '🐈‍⬛'.repeat(128), score: 1, iconId: 'couch' }
-  const finish = (data: object) => request.post('/api/flatspace/submissions', { data })
-  expect((await finish(entry)).status()).toBe(409)
-  expect((await put(image.subarray(0, 16))).status()).toBe(400)
-  expect((await put(Buffer.alloc(image.length))).status()).toBe(415)
-  expect((await put(image)).status()).toBe(204)
-  expect((await put(image)).status()).toBe(409)
+  const picture = { name: 'photo.webp', mimeType: 'image/webp', buffer: image }
+  const entry = { picture, turnstileToken: testToken, requestId: crypto.randomUUID(), caption: '🐈‍⬛'.repeat(128), score: 1, iconId: 'couch' }
+  const finish = (multipart: typeof entry) => request.post('/api/flatspace/submissions', { multipart })
+  expect((await finish({ ...entry, turnstileToken: 'invalid' })).status()).toBe(403)
+  expect((await finish({ ...entry, picture: { ...picture, buffer: Buffer.alloc(2 * 1024 * 1024 + 1) } })).status()).toBe(413)
+  expect((await finish({ ...entry, picture: { ...picture, mimeType: 'text/plain' } })).status()).toBe(415)
   for (const invalid of [
     { caption: '  ' }, { caption: entry.caption + '!' }, { iconId: 'christmas-tree' },
     { iconId: 'abc' }, { iconId: '1' }, { iconId: '' }, { iconId: '🍟🍟' }, { iconId: '🐕hello' },
@@ -336,17 +332,17 @@ test('the mock keeps a validated submission pending and out of both feeds', asyn
   const receipt = await finish(entry)
   expect(receipt.status()).toBe(201)
   expect(await receipt.json()).toEqual({ status: 'pending' })
-  expect((await finish(entry)).status()).toBe(409)
+  expect((await finish(entry)).status()).toBe(201)
   expect((await (await request.get(feed)).json()).posts).toEqual(original)
   expect((await (await request.get(feed + '?limit=5')).json()).posts).toEqual(original)
 })
 
-test('a failed PUT stops submission and preserves the landing form for retry', async ({ page }) => {
+test('a failed POST stops submission and preserves the landing form for retry', async ({ page }) => {
   const writes: string[] = []
   page.on('request', request => {
     if (request.method() !== 'GET' && request.url().includes('/api/flatspace/')) writes.push(request.method())
   })
-  await page.route('**/api/flatspace/uploads/*', route => route.fulfill({ status: 503 }), { times: 1 })
+  await page.route('**/api/flatspace/submissions', route => route.fulfill({ status: 503 }), { times: 1 })
   await page.goto('/?commerce=sold-out')
   await page.getByLabel('Email address').fill('reader@example.com')
   await page.getByRole('button', { name: 'Post a photo' }).click()
@@ -357,11 +353,11 @@ test('a failed PUT stops submission and preserves the landing form for retry', a
   await expect(dialog.getByAltText('Your photo preview')).toHaveJSProperty('naturalWidth', 720)
   await dialog.getByRole('button', { name: 'Submit for review' }).click()
   await expect(dialog.getByRole('button', { name: 'Try again' })).toBeEnabled()
-  expect(writes).toEqual(['POST', 'PUT'])
+  expect(writes).toEqual(['POST'])
   await expect(dialog.getByRole('textbox', { name: 'Caption' })).toHaveValue('still here')
   await dialog.getByRole('button', { name: 'Try again' }).click()
   await expect(dialog.getByText(/Your photo is pending review/)).toBeFocused()
-  expect(writes).toEqual(['POST', 'PUT', 'POST', 'PUT', 'POST'])
+  expect(writes).toEqual(['POST', 'POST'])
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByLabel('Email address')).toHaveValue('reader@example.com')
 })
@@ -395,6 +391,6 @@ test('custom emoji carry through the preview, score buttons and submission', asy
   await page.screenshot({ path: info.outputPath('custom-emoji.png') })
   const request = page.waitForRequest('**/api/flatspace/submissions')
   await submit.click()
-  expect((await request).postDataJSON()).toMatchObject({ iconId: astronaut, score: 4 })
+  expect(await submitted(await request)).toMatchObject({ iconId: astronaut, score: '4' })
   await expect(dialog.getByText(/Your photo is pending review/)).toBeFocused()
 })

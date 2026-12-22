@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs'
 import { expect, type Locator } from '@playwright/test'
 import { test } from './image-fixture'
+
+const mock = readFileSync('.output/public/index.html', 'utf8').includes('flatspaceTarget:"mock"')
+test.skip(!mock, 'M1 sample layout suite requires a generated mock build. Connected builds have separate coverage.')
 
 const samples = [
   { file: 'couch_time', caption: "She's part of the family now", rating: '4 out of 5 🐕', icons: '🐕'.repeat(4) },
