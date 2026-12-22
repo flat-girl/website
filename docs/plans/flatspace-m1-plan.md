@@ -1,16 +1,17 @@
 # Flatspace M1 — storefront and submission dialog
 
-**December 17, 2026 · Steps 1–5 implemented locally · Step 6 next**
+**December 21, 2026 · M1 complete per owner · [M2 plan](flatspace-m2-plan.md) next**
 
 M1 adds Flatspace directly to the storefront. Start on the product page,
 scroll through up to five posts, visit Flat Girl's profile and try submitting
 a photo from either page. The profile should be funny enough to visit with an empty wall.
-The [integration plan](flatspace-integration-plan.md) defines the five
+The [integration plan](flatspace-integration-plan.md) defines the four
 milestones and the editorial rules.
 
 The page, landing section and dialog ship in the normal Nuxt build. Development uses
 a local Nuxt API. Generated pages use sample posts and browser-only submission
-previews. M2 adds private storage and server verification, M3 adds moderation and M4 connects the live feed.
+previews. M2 connects the local storefront to the cloud API, M3 integrates the
+admin panel and M4 releases to beta and then production.
 
 ## 0. Gather the assets
 
@@ -110,9 +111,8 @@ latest bulletin “Please stop tagging me in standing desks.”
 | Narrow profile column | Portrait, mood, a few profile facts and a Top 8 of fictional friends with names and thumbnails. |
 | Wide wall column | About Me, a bulletin, the submission action and a clearly titled visitor wall. |
 
-On phones, show a compact profile and submission action early, with a link to
-jump to the wall past the fictional sections. Keep all eight friends accessible.
-Use actual links for navigation, including a return to the shop. Keep fictional
+Keep “Back to blanket” as the only link in the banner. On phones, show a compact
+profile and submission action early. Keep all eight friends accessible. Keep fictional
 details as content so visitors never encounter dead message or friend buttons.
 
 The generated site and isolated CDN fixture passed the desktop and phone
@@ -213,8 +213,7 @@ git diff --check
 
 ## Completion and handoff
 
-M1 is complete when both pages work in the generated site, the row matches the
-wall, the dialog checks Turnstile and the storefront regressions pass. Record
-the commands, results, screenshot locations
-and any remaining issues here. Update the [integration plan](flatspace-integration-plan.md)
-with M1 status and carry the tested form behavior into the detailed M2 plan.
+The owner confirmed M1 complete on December 21. The checks and known
+no-JavaScript commerce failure recorded above are the available evidence.
+No additional Step 6 results were supplied. The [M2 plan](flatspace-m2-plan.md)
+takes the existing mock contract and generated preview as its starting point.

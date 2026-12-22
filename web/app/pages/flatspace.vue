@@ -22,9 +22,6 @@ useHead({
       </h1>
       <nav aria-label="Flatspace">
         <NuxtLink to="/"><span aria-hidden="true">← </span>Back to blanket</NuxtLink>
-        <a href="#about">About me</a>
-        <a href="#friends">Top 8</a>
-        <a href="#wall">The wall</a>
       </nav>
     </header>
     <div class="columns">
@@ -107,7 +104,6 @@ h1 {
 h1 img { width: min(56%, 14.75rem); }
 nav { display: flex; align-items: center; background: #124eaa; border-top: 1px solid #457ecd; }
 nav a { padding: .55rem 1rem; color: white; font-weight: bold; font-size: .875rem; text-underline-offset: .15rem; }
-nav a:first-child { margin-right: auto; }
 nav a:hover { background: #053277; }
 .columns { display: grid; grid-template-columns: 34% minmax(0, 1fr); gap: 1.25rem; padding: 1.25rem; }
 .sidebar, .content { display: flex; min-width: 0; flex-direction: column; gap: 1rem; }
@@ -154,7 +150,6 @@ li { display: flex; flex-direction: column; justify-content: end; font-size: .75
 }
 @media (max-width: 34rem) {
   nav a { padding-inline: .5rem; }
-  nav a:nth-child(2) { display: none; }
   h1 { background-position: right -2rem center; background-size: auto 100%; }
   .wall-header { padding-inline: .5rem; }
   .posts { grid-template-columns: 1fr; gap: 1.25rem; }

@@ -1,6 +1,6 @@
 # Flatspace integration plan
 
-**Approved December 17, 2026 · [M1](flatspace-m1-plan.md) steps 1–5 implemented locally**
+**Updated December 21, 2026 · [M1](flatspace-m1-plan.md) complete · [M2 plan](flatspace-m2-plan.md) in review**
 
 Flatspace is a curated wall of funny Flat Girl photos. Each post pairs one image
 with a caption of up to 128 characters and a playful rating out of five.
@@ -24,9 +24,9 @@ detailed plan before planning the next milestone.
   choose a rating icon and score, and see how the team may edit and publish
   their entry. Cloudflare Turnstile checks for spam before upload. A receipt
   confirms the moderators received the entry. Publication is never automatic.
-- **In admin**, a moderator checks the image and original text, previews any
-  edits, then publishes or declines. They can reorder the feed and take a
-  post down later.
+- **In admin**, a moderator checks the image, edits the caption if needed
+  and accepts or declines the post. They can reorder the feed, take a post
+  down, restore it for review or permanently delete it.
 
 ## Ratings and placement
 
@@ -37,9 +37,9 @@ key or the custom emoji in `iconId` and the score separately. Preset keys
 let us replace artwork later. No separate label is needed.
 
 Both pages use **one ordered feed**. Show manually arranged posts first,
-then all remaining published posts in upload order, earliest first. The
+then all remaining accepted posts in upload order, earliest first. The
 landing page shows up to five posts. Flatspace shows the full feed. The API
-excludes soft-deleted posts before ordering or pagination.
+excludes pending and declined posts before sorting and applying the limit.
 
 If A through F arrive in order and a moderator puts F first, the landing
 page shows **F, A, B, C, D**. The wall also shows **E**. Removing F from
@@ -50,128 +50,76 @@ the manual order restores upload order. Approval time has no effect.
 | Milestone | What we can demonstrate at the end | Where we verify it |
 | --- | --- | --- |
 | [M1 · Build the storefront experience](flatspace-m1-plan.md) | Follow the landing row to the profile and try the modal with sample posts | Nuxt development and generated site |
-| M2 · Submit privately | Send a real entry from the modal into private review storage | Internal testing |
-| M3 · Moderate and publish | Edit and approve one entry, soft-delete another and arrange the feed | Admin with test data |
-| M4 · Browse the live feed | Verify placement, ordering and removal against the real API on both pages | Password-protected beta before production |
-| M5 · Open participation | Rehearse the full loop and decide separately when to show posts and accept uploads | Final beta check, then production |
+| [M2 · Cloud API and local storefront](flatspace-m2-plan.md) | Submit locally, review via API, accept, reorder, soft-delete and hard-delete posts | Nuxt dev and locally served static build against the beta service |
+| M3 · Admin panel | Complete the same review and ordering tasks in the dashboard | Local admin and storefront against the same beta data |
+| M4 · Beta and production release | Verify the hosted experience in beta, then release and check production | Password-protected beta, then public site |
 
 ### M1 · Build the storefront experience
 
-Gather test photos and prepare the WordArt heading. Integrate the landing
-row directly into the storefront and build `/flatspace/` as a normal Nuxt
-page. Share the post card and Turnstile-enabled submission dialog between them.
-Try portrait and landscape posts, every rating icon and the 128-character
-boundary. Include emoji in the caption counter tests and a one-couch favorite
-at the top of the wall. Give the team a simple place in the storefront
-source to author the fictional profile content.
+Completed in [M1](flatspace-m1-plan.md). The row, profile, submission dialog,
+Turnstile widget and post components work with a development mock and a static
+preview. Retain those modes for offline tests. Neither demonstrates a durable
+submission or a request to the cloud API.
 
-The [M1 plan](flatspace-m1-plan.md) uses a local mock API in development
-and browser-only previews on the generated site. A post has four fields — picture, caption,
-icon ID and integer score.
+### M2 · Cloud API and local storefront
 
-**Ready when** we can review the humor, placement and phone layout, use the
-dialog by keyboard, and see the empty and unavailable states without disrupting
-purchase or signup.
+Build the service in [M2](flatspace-m2-plan.md). Send one photo and its
+details together. Store one private image and one editable record with the
+current caption, rating, upload time, last update, manual position and status.
+Keep the uploader's IP in private moderator details for abuse reporting.
 
-### M2 · Submit privately
+Posts start `pending`. Only `accepted` posts and images appear publicly.
+Declining a post sets it to `declined` and soft-deletes it. A moderator can
+restore it to pending or permanently delete the record, IP and image.
 
-Connect the modal to an upload authorization endpoint, private image storage
-and a submission endpoint. Before granting upload access, verify the Turnstile
-token server-side using the [signup verification pattern](../../cloud/aws/lambda/signup.cjs).
-Require success, the expected hostname and the `flatspace_submit` action.
-Reject expired or reused tokens and tokens issued for email signup.
-Enforce one image, the 128-character caption limit, a preset key or one emoji and
-a whole-number score from 1 to 5 on the server as well as in the modal.
+Track exactly two workspaces with the same schema. Local development and the
+beta site share `beta`. The public site uses `production`. A local configuration
+variable can select the production public API. Approval changes visibility
+inside one workspace. No posts or test images move between them.
 
-**Image limits** combine local resizing with a hard upload cap. Verify image
-quality, memory use and processing time on phones during M2.
+**Ready when** a photo submitted through the locally running storefront can
+be reviewed through the authenticated API, published on both pages in the
+correct order and taken down. Prove this with the deployed beta backend in
+both development and a locally served generated build. The dashboard and
+hosted storefront releases can follow independently.
 
-| Stage | Behavior |
-| --- | --- |
-| Select | Allow a source photo up to 20 MiB on the device. Check pixel dimensions before a full decode to avoid exhausting memory on unusually large photos. |
-| Prepare | Preserve orientation and aspect ratio. Honor the source color profile and tone-map HDR to SDR sRGB before stripping metadata. Shrink the longest edge to at most 2,048 px without enlarging smaller images. Encode as WebP or JPEG and preview the result. |
-| Upload | Send only the prepared image. Enforce a 2 MiB maximum at upload time. If necessary, reduce quality or dimensions locally before sending. |
-| Validate | Independently check bytes, actual file type and decoded dimensions on the server. Re-encode previews and public variants without location metadata. Bind approval to the exact validated image. |
+### M3 · Admin panel and integration
 
-Use a Web Worker where supported to keep the modal responsive while
-[resizing](https://developer.mozilla.org/en-US/docs/Web/API/WorkerGlobalScope/createImageBitmap)
-and [encoding](https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas/convertToBlob).
-Fall back to a regular canvas. If preparation fails, keep the caption and rating
-and explain how to choose a compatible image. Never silently upload the original.
+Add a Flatspace view to the [admin dashboard](../ADMIN.md) using M2's
+authenticated endpoints. Keep the selected workspace visible. Show the photo,
+editable caption, current status and last update. Keep the IP and upload time
+available in private details. Support acceptance, decline, restoration and
+manual ordering. Clearly distinguish permanent deletion from taking a post
+down and confirm it before removing the image and record.
 
-Only a complete entry becomes `pending`. Handle interrupted uploads, retries
-and abandoned files. Keep uploads closed to the public while the moderation
-workflow is under construction.
+**Ready when** a moderator can complete the M2 test from the dashboard without
+a script, confirm the result on both storefront pages, and verify that the
+metrics dashboard still works.
 
-**Ready when** a retry creates one pending entry, invalid or incomplete uploads
-stay out of the queue, and a visitor cannot fetch a pending image even with its
-storage path. Test a large phone photo, the browser fallback and an oversized
-upload that bypasses the modal. The modal distinguishes a failed upload from receipt.
+### M4 · Beta testing and production release
 
-### M3 · Moderate and publish
+Release the integrated storefront and admin experience to beta first. Test
+the complete visitor and moderator loop on phones and desktop, including real
+Turnstile verification, uploader IP capture, direct image access, ordering
+and both forms of deletion. Verify checkout, signup, metrics and workspace
+isolation.
 
-Add a Flatspace queue and detail view to the existing admin dashboard. Provide
-authenticated endpoints for listing pending entries, viewing private previews,
-saving edits, recording decisions and managing placement. Show the selected
-environment and the exact version that will appear publicly. Keep originals
-and decision history private. Reject stale decisions from a second tab.
+After beta passes, release to production with its own storage and settings.
+Confirm that local production preview and the public site show the same
+approved feed. Check moderation access, public visibility and submissions.
+Agree who monitors the queue and handles removal requests.
 
-| Moderator action | Result |
-| --- | --- |
-| Save edits | The entry stays `pending`. Edits remain private until approval. |
-| Approve and publish | Once the image variants are ready, the approved version becomes `published`. |
-| Decline | The entry becomes `declined` with a deletion timestamp. It leaves the queue and remains private as a soft-deleted record. |
-| Arrange posts | Set the manual order at the front of the shared feed or return a post to its upload position. |
-| Take down | Mark the post `withdrawn`, remove it from both pages and revoke access to its display images. |
-
-Here `published` means approved for display **within the current environment**.
-Approving a beta post never copies it to production.
-
-**Ready when** a moderator can compare original and edited copy, publish one
-entry and decline another. A failed image conversion or conflicting decision
-cannot expose a partial post. Unauthorized requests fail even when sent
-directly to the API.
-
-### M4 · Browse the live feed
-
-Connect both pages to the deployed feed in the existing password-protected
-beta environment. This is an internal test before production. The read endpoint
-returns only published, non-deleted posts in the shared order. Each post contains
-only the picture, caption, icon ID and integer score. Apply limits and pagination
-after ordering. Load posts at runtime so editorial changes need no storefront build.
-
-Hide an empty landing-page selection. Keep the profile, team jokes and a
-retry option available if the wall fails. Agree on a maximum delay for a
-takedown and test it against cached pages, feed responses and direct image URLs.
-
-**Ready when** the landing row matches the first five wall entries, including
-after a reorder or deletion. Pagination preserves the order without duplicates.
-Withdrawal removes the post from both pages and stops new image requests within
-the agreed window. The feed API never returns declined or soft-deleted posts.
-
-### M5 · Open participation
-
-Rehearse the complete loop in beta with real devices and a moderator. Include
-a rejected upload, a declined post, a corrected caption and an urgent takedown.
-Check that beta data stays isolated and existing checkout, signup and admin
-metrics still work. Confirm who checks the queue and handles removal requests.
-
-Make public viewing and new submissions independent decisions. The team can
-open the profile with its own material and a small approved selection, then
-invite submissions when moderation is staffed. Pausing intake must block new
-submissions at the service while leaving the wall and moderation available.
-
-**Ready when** the team has verified those controls and recorded separate
-decisions for viewing and intake. Deployment, verification and recovery steps
-belong in a [dated workflow](../workflows/README.md) linked here when the first
-rollout is prepared. No rollout has been scheduled or executed.
+**Ready when** beta and production results are recorded, production contains
+only intended content and private details stay private. Record one-off
+operations in [dated workflows](../workflows/README.md)
+linked from the relevant milestone plans.
 
 ## Integration points to carry into detailed plans
 
 | Existing behavior | Implication for Flatspace |
 | --- | --- |
-| [Nuxt](../../web/nuxt.config.ts) generates static pages with link crawling off. The [edge router](../../cloud/aws/lambda/edge-router.cjs) and [release tooling](../../tools/deploy_site.py) limit public paths. | Include the profile route and its generated files in all three places during M1. |
-| The [image library](../IMAGES.md) prepares public product variants from a repository manifest. | Keep visitor uploads and moderation previews separate. Only the approved display versions can be served publicly. Design for removal from the start. |
+| [Nuxt](../../web/nuxt.config.ts) generates static pages with link crawling off. The [edge router](../../cloud/aws/lambda/edge-router.cjs) and [release tooling](../../tools/deploy_site.py) limit public paths. | M1 added the profile route. M2 adds runtime API routing and verifies that live builds contain no sample feed. |
+| The [image library](../IMAGES.md) prepares public product variants from a repository manifest. | Keep visitor images in private storage. Serve a photo publicly only while its post is accepted. |
 | The [admin dashboard](../ADMIN.md) uses authenticated same-origin requests. Its metrics service has narrowly scoped write access. | Reuse the dashboard and authentication. Give a separate moderation handler permission to change Flatspace records and media. Keep metrics permissions intact. |
 | [Hosting](../HOSTING.md) separates beta and production sites but shares public product images. | Isolate Flatspace posts, media and access by environment. Verify beta protection on the API and images as well as the page. |
 
@@ -179,9 +127,9 @@ rollout is prepared. No rollout has been scheduled or executed.
 
 - **M1** requires no account, email or public name.
 - **M2** explains permission to share the image, editorial changes, public
-  display and how to request removal. Set retention periods for submitted
-  images, abandoned uploads and declined posts before collecting real entries.
-- **M3** allows moderators to edit captions while preserving the submitted
-  picture, score and icon.
+  display, IP collection for abuse reporting and how to request removal.
+  Agree how long to keep IPs and declined content before public submissions.
+- **M2** enforces caption-only edits in the API. **M3** exposes them in admin.
+  Preserve the submitted picture, score and icon.
 
-**Next handoff** — [Verify M1](flatspace-m1-plan.md#6-verification) using the existing suites and record any remaining gaps for M2.
+**Next handoff** — Review the [M2 service and integration plan](flatspace-m2-plan.md) before implementation.
