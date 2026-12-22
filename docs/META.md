@@ -2,14 +2,11 @@
 
 **Beta and production are deployed with the shared edge architecture and lifetime worker credential cache.**
 
-Dated upgrade and recovery procedures live separately:
-
-- [View source attribution for admin — implementation and rollout pending](workflows/20261118_VIEW_SOURCE_ATTRIBUTION.md)
-- [Sales dataset migration — implementation and rollout pending](workflows/20261118_META_SALES_DATASET_MIGRATION.md), with its [implementation plan](plans/meta-sales-dataset-plan.md)
-- [Delivery fixes](workflows/20261106_META_DELIVERY_FIXES.md)
-- [Routing-version recovery](workflows/20261106_PRODUCTION_ROUTING_VERSION_RECOVERY.md)
-- [Shared-edge/password-preserving migration](workflows/20261106_SHARED_EDGE_MIGRATION.md)
-- [KMS usage reduction](workflows/20261114_KMS_USAGE_REDUCTION.md)
+The [sales dataset migration](workflows/20261118_META_SALES_DATASET_MIGRATION.md)
+requires the owner to supply credentials. The separate
+[view source reporting plan](plans/meta-sales-dataset-plan.md#5-capture-view-sources-and-display-them-in-admin)
+is pending. See the [implementation history](plans/milestone-4-plan.md) for the
+edge delivery fixes and credential caching changes.
 
 Both events use SQS. Edge handling captures attribution and queues ViewContent;
 signup queues Lead after an existing successful Brevo create/list write. A worker
@@ -82,7 +79,7 @@ An unchanged CloudFormation deployment does not recycle workers.
 ## 2. Manual regression check against Meta
 
 This direct Meta test bypasses the worker and cannot verify its credential cache
-or a table upgrade. Use the applicable dated workflow for migration verification.
+or a table upgrade.
 
 Run this locally once during setup, or manually after a relevant delivery change.
 It uses the shared Lambda payload/delivery helper with a local transport wrapper
@@ -251,7 +248,7 @@ Before calling production verified, check credentialed signup CORS, `_fbc` cooki
 capture/reuse, GPC suppression of ViewContent, and cache hits/misses with separate
 browser cookie jars. Production uses viewer-response tracking on cached HTML;
 confirm attribution does not leak between visitors and canonical redirects/assets
-still work. Record migration-specific verification in its dated workflow.
+still work. Record verification results in the relevant handoff.
 
 ## Queue behavior and recovery
 

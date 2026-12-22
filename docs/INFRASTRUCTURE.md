@@ -3,7 +3,8 @@
 Updated December 22, 2026. Solid arrows show the existing architecture.
 Dashed arrows show Flatspace connections still to release. The beta Flatspace
 API and storage are deployed. Local upload, queue access and pending photo
-privacy passed. Moderation checks continue. The production Flatspace role exists, but its
+privacy passed. The local admin proxy is implemented. Authenticated
+dashboard verification is pending. The production Flatspace role exists, but its
 application stack has not been deployed.
 
 ```mermaid
@@ -42,6 +43,12 @@ flowchart TB
         prodApi -.-> prodPosts["DynamoDB submissions"]
     end
     local["Local Nuxt or static preview<br/>loopback proxy"] --> betaApi
+    staff --> localAdmin["Local admin Nuxt · /flatspace/"]
+    localAdmin -->|default| demo["In-memory demo queue"]
+    localAdmin -->|opt-in beta| moderator["Loopback moderation proxy<br/>admin Basic Auth"]
+    moderator -->|beta moderator routes only| betaApi
+    moderator -.->|M3 score, emoji and replacement photo PATCH| betaApi
+    betaApi -.->|M3 stage replacement and retire old photo| betaPhotos
     cli["Moderator test client"] --> betaApi
     local --> localWidget["Cloudflare Turnstile<br/>dedicated local widget"]
     betaApi -->|verify local submissions| localWidget
@@ -73,10 +80,18 @@ dead-letter queues.
 
 Flatspace photos never enter the shared product CDN. Both public and private
 image requests go through the Flatspace API. Only accepted posts are public.
-The local proxy forwards storefront calls only. Local submissions use the
+The local storefront proxy forwards visitor calls only. The separate
+[local admin proxy](ADMIN.md#flatspace-moderation) accepts moderator requests
+only for beta. Neither the local analytics demo nor the deployed metrics
+service accesses submissions. Local submissions use the
 dedicated widget and its beta-only SSM secret. Hosted Flatspace will reuse
 the signup widget with a separate action. The moderator client uses admin
 credentials directly against the selected workspace.
+
+The [M3 beta update](plans/flatspace-m3-plan.md#beta-service-update) is pending.
+It validates moderator replacements, saves a new private photo, switches
+the submission to it conditionally and removes the previous photo. Public
+reads still require acceptance. No additional service or permission is needed.
 
 See [hosting](HOSTING.md), [access](ACCESS.md), [local Flatspace setup](DEVELOPMENT.md#flatspace)
 and the [first beta service rollout](workflows/20261221_FLATSPACE_M2.md).

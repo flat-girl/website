@@ -15,7 +15,7 @@ export async function flatspaceProxy(req: IncomingMessage, res: ServerResponse) 
     || (req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(req.headers['sec-fetch-site']))
     || (req.headers.origin && req.headers.origin !== 'http://' + host)) return reject(403)
   const post = req.method === 'POST' && path === '/api/flatspace/submissions'
-  const read = req.method === 'GET' && /^\/api\/flatspace\/(posts(\?limit=5)?|images\/[a-f0-9-]{36})$/.test(path)
+  const read = req.method === 'GET' && /^\/api\/flatspace\/(posts(\?limit=5)?|images\/[a-f0-9-]{36}(\?v=[a-f0-9-]{36})?)$/.test(path)
   if (!read && !post) return reject(404)
   if (post && (target !== 'beta' || !req.headers.origin)) return reject(403)
   const upstream = target === 'beta' ? 'https://uc47q57oka.execute-api.us-east-1.amazonaws.com'

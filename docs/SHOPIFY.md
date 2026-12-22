@@ -128,16 +128,17 @@ theme lookup had an owner-reported success, but consistent freshness has not bee
 established. The owner decided a custom inventory check is needed for an accurate
 displayed count. Server-side Admin API verification/caching and event refresh are
 the planned direction; implementation is pending. An Admin-backed cache must
-also be tested for freshness. The recorded evidence and next-step requirements
-are in the [experiment workflow](workflows/20261117_SHOPIFY_THEME_DATA_PROOF.md#observation-and-shortcoming).
+also be tested for freshness. See the [inventory plan](plans/shopify-integration-plan.md)
+for acceptance criteria.
 
-The schema-2 template in `shopify/theme/templates/product.flatgirl-data.liquid`
+The schema-2 Shopify template `templates/product.flatgirl-data.liquid`
 uses product-level price/availability and the owner's requested
 `product.selected_or_first_available_variant.inventory_quantity` lookup.
 It has no hardcoded variant ID or loop. The owner reports it is installed and
 received an update before their Admin API read refreshed. The frontend remains
-unchanged. Installation, verification and recovery are in the
-[November 17 theme-data proof workflow](workflows/20261117_SHOPIFY_THEME_DATA_PROOF.md).
+unchanged. The template is absent from this checkout. To revert the diagnostic,
+restore its prior contents in Shopify or remove just that template and confirm
+ordinary product redirects still work.
 
 The following observations concern the earlier schema-1 template.
 On November 17 at 2:32 PM Central, ten identical direct Storefront product reads
@@ -146,7 +147,7 @@ US-context API reads matched 364 in preceding snapshots. At 2:46 PM, against the
 owner's updated actual count of 358, ten theme reads returned 364 seven times and
 358 three times. The theme also fails the repeated-read comparison. US-context
 stability and browser-origin access remain unverified; frontend integration is
-deferred. Exact observations are recorded in the workflow.
+deferred.
 
 ## Repeat the ten-read theme check
 
@@ -179,9 +180,6 @@ throughout (and match `--expected` when supplied). Null quantity is an error,
 never zero. Missing/invalid token configuration exits before sending requests.
 Each request has a ten-second timeout. This checks endpoint responses, not
 browser CORS or guaranteed freshness of Shopify's upstream data.
-
-The template is at `shopify/theme/templates/product.flatgirl-data.liquid` and
-the checker lives under `tools/`.
 
 ## Offline checks
 

@@ -1,15 +1,16 @@
 import type { Metrics } from '#shared/metrics'
 export function useMetrics() {
-  const environment = ref<'production' | 'beta'>('production')
+  const { environment } = useAdminEnvironment()
   const result = shallowRef<Metrics | null>(null)
   const phase = ref<'loading' | 'waiting' | 'updating' | 'viewing' | 'error'>('loading')
   const error = ref(''), pages = ref(0), busy = ref(false)
   const memory = new Map<string, Metrics>()
   let controller: AbortController | undefined, sequence = 0, timer: ReturnType<typeof setInterval> | undefined
   async function refresh() {
-    if (busy.value || document.hidden) return
+    const env = environment.value
+    if (!env || busy.value || document.hidden) return
     busy.value = true; error.value = ''; pages.value = 0
-    const run = ++sequence, env = environment.value
+    const run = ++sequence
     controller = new AbortController(); const signal = controller.signal
     const call = async (ensure = false) => {
       const r = await fetch(ensure ? '/api/rollups/ensure' : `/api/metrics?environment=${env}`, {
@@ -17,7 +18,9 @@ export function useMetrics() {
         ...(ensure ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ environment: env }) } : {}),
       })
       if (!r.ok) throw Error(r.status === 401 ? 'Your login expired. Reload to sign in again.' : 'Could not update dashboard data. Try Refresh.')
-      return await r.json() as Metrics
+      const metrics = await r.json() as Metrics
+      if (metrics.environment && metrics.environment !== env) throw Error('Received data for a different environment.')
+      return metrics
     }
     try {
       let data = await call()
@@ -43,13 +46,31 @@ export function useMetrics() {
     } finally { if (run === sequence) busy.value = false }
   }
   function change() {
+    if (!environment.value) return
     ++sequence; controller?.abort(); busy.value = false
     result.value = memory.get(environment.value) || null; phase.value = result.value ? 'viewing' : 'loading'
-    void refresh()
+    error.value = ''; pages.value = 0
+    if (timer) void refresh()
   }
   const visibility = () => { if (!document.hidden) void refresh() }
   watch(environment, change)
-  onMounted(() => { void refresh(); timer = setInterval(() => void refresh(), 60000); document.addEventListener('visibilitychange', visibility) })
-  onBeforeUnmount(() => { ++sequence; controller?.abort(); clearInterval(timer); document.removeEventListener('visibilitychange', visibility) })
+  function start() {
+    if (timer) return
+    void refresh()
+    timer = setInterval(() => void refresh(), 60000)
+    document.addEventListener('visibilitychange', visibility)
+  }
+  function stop() {
+    ++sequence
+    controller?.abort()
+    busy.value = false
+    clearInterval(timer)
+    timer = undefined
+    document.removeEventListener('visibilitychange', visibility)
+  }
+  onMounted(start)
+  onActivated(start)
+  onDeactivated(stop)
+  onBeforeUnmount(stop)
   return { environment, result, phase, error, pages, busy, refresh }
 }

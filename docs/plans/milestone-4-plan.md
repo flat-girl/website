@@ -384,10 +384,13 @@ allows a 3-second enqueue deadline, and counts eligible `304` page revalidations
 It also persists independent Dynamo/Meta completion flags so SQS retries skip
 completed work. Configuration gates now live in signup/worker; the edge always
 captures attribution and queues eligible non-GPC views. No visitor/email-level
-ViewContent suppression is introduced. These changes still require the explicit
-IAM, signup-stack and site-stack deployments in the
-[delivery-fix workflow](../workflows/20261106_META_DELIVERY_FIXES.md).
+ViewContent suppression is introduced. The changes required IAM, signup-stack and
+site-stack updates. Events lost before enqueue could not be replayed from SQS.
 
+The first production deployment rolled back when CloudFormation tried to publish
+the unchanged routing Lambda again under a new version ID. Preserving the original
+version identity fixed the template without removing a deployed version. The
+later shared-router change intentionally published new code in both environments.
 
 Validation of these fixes: 35 infrastructure tests, TypeScript, seven-stack
 synthesis, 26 Python tests and runbook command syntax passed locally. Tests cover
@@ -407,12 +410,21 @@ A private KVS-to-SSM digest migration preserves the beta password; beta auth run
 before cache lookup, fails closed, and strips Authorization. Production skips
 all auth reads. Dedicated router roles keep SSM away from tracking handlers.
 The existing inline JSON templates are compacted without changing their values.
-The source/migration changes were local at this handoff until the
-[shared-edge workflow](../workflows/20261106_SHARED_EDGE_MIGRATION.md) was executed.
+The agent made no deployment or credential changes at this handoff.
+The shared handlers were subsequently deployed to both environments.
 
 Validation of the shared architecture: 36 infrastructure tests, TypeScript and
 seven-stack synthesis passed; 29 Python tests passed. Assertions compare handler
 source, triggers, memory and cache policy across environments. Auth tests cover
 all-path enforcement, expiry/failure behavior, unchanged-password migration and
 safe credential rotation. Runbook commands passed syntax/dry-run expansion checks.
-No parity deployment or credential migration has been executed by the agent.
+
+### KMS usage reduction — November 14, 2026
+
+Both event tables and the admin cache moved to AWS-owned encryption without
+replacement. The workers began caching Meta credentials for the lifetime of
+each runtime. The owner reported successful beta and production regressions.
+Beta verification found six readable older records and two successful view
+and lead deliveries. CloudTrail showed one credential decryption and no
+beta table KMS calls during that test. Production and admin tables retained
+their original creation dates. Monthly savings had not yet been measured.

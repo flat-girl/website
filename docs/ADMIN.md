@@ -2,8 +2,7 @@
 
 **Planned:** recorded ViewContent counts by Meta, TikTok, Other and Direct / unknown.
 This is visit-source reporting, not signup attribution. See the
-[implementation plan](plans/meta-sales-dataset-plan.md#5-capture-view-sources-and-display-them-in-admin)
-and [pending rollout](workflows/20261118_VIEW_SOURCE_ATTRIBUTION.md).
+[implementation plan](plans/meta-sales-dataset-plan.md#5-capture-view-sources-and-display-them-in-admin).
 
 The deployed implementation serves a static Nuxt/Tailwind dashboard at
 `admin.flatgirl.net`, backed by an independent read-only metrics service and one
@@ -21,27 +20,40 @@ Both DLQs were empty. Evidence is recorded in the plan.
 ## Local development and checks
 
 ```sh
+npm ci --prefix web
 npm ci --prefix admin
-npm run dev --prefix admin
+make admin-server
 ```
 
-Open http://127.0.0.1:3010. Development uses clearly labeled generated demo data
-and never calls AWS. Production static output calls the authenticated same-origin
-API. Development routes are not a deployable backend and no demo data is embedded
-in production metrics. SVG charts use Tailwind; no chart dependency was necessary.
+Admin shares the storefront’s emoji validator and photo preparation code.
+Open http://127.0.0.1:3010. Stop admin with Ctrl+C or `make admin-server-down`
+from another terminal. The storefront keeps running independently.
+
+The header's **Environment** selector applies to Analytics and
+[Flatspace](#flatspace-moderation). Each tab remembers its selection across
+navigation and reloads. Development starts on **Beta** and the generated
+site starts on **Production**.
+
+Local Analytics uses sample metrics for both environments. Local Flatspace
+uses a demo queue in Beta unless you start the server with the live beta
+target. Selecting Beta alone never connects the demo server to AWS. The
+static admin build uses same-origin APIs and contains no demo queue or
+development proxy.
 
 ```sh
 npm run typecheck --prefix admin
 npm test --prefix admin
+npm run test:dev --prefix admin
 npm run generate --prefix admin
 npm run test:e2e --prefix admin
 npm run check --prefix cloud/aws
 UV_CACHE_DIR=/tmp/flat-girl-uv-cache uv run --locked --project tools python -m unittest discover -s tools/tests
 ```
 
-Browser checks use installed Chrome and a local static server, with fixture API
-responses. They include native browser Basic Auth reuse on a local authenticated
-origin. They do not establish live CloudFront/IAM behavior.
+Browser checks use installed Chrome. Stop other admin servers before testing.
+The dev suite uses the demo queue on port 3013. The generated-site suite
+uses fixture responses on port 3010. They include native browser Basic Auth
+reuse on a local authenticated origin. Hosted routing remains unverified.
 
 ## Data and permissions
 
@@ -125,9 +137,6 @@ Wait for both indexes to become ACTIVE before deploying the indexed reader.
 
 ## Infrastructure and credential setup
 
-The historical [incremental-refresh migration](workflows/20261108_ADMIN_INCREMENTAL_REFRESH.md)
-records the index, permission, and cache-schema upgrade order and rollback steps.
-
 Use the established access administrator and operator profiles. Review these
 explicit stacks only; do not deploy all stacks. Review any pending changes in
 other stacks separately.
@@ -206,10 +215,58 @@ must never be purged as a dashboard recovery action. Rotate credentials with
 `make admin-auth PROFILE=flat-girl`, then verify both old rejection and new access
 after 60 seconds. Browser Basic Auth has no reliable application logout button.
 
+## Flatspace moderation
+
+**Beta service update pending.** The [M3 plan](plans/flatspace-m3-plan.md#beta-service-update)
+tracks support for changing scores, icons and photos. Until that update,
+exercise those controls in demo mode.
+
+Open [Flatspace in local admin](http://127.0.0.1:3010/flatspace/) or choose
+**Flatspace** in the header. Select **Beta** to open the queue. Production
+moderation is unavailable and makes no requests for beta posts. Switching
+environments with unsaved edits prompts you to save, discard or cancel.
+Restart the development server to reset the sample queue.
+
+For real **beta** posts, stop the demo server and run this from the repository
+root. Keep the server bound to loopback.
+
+```sh
+make admin-server-down
+make admin-server FLAT_GIRL_ADMIN_FLATSPACE_TARGET=beta
+```
+
+Use the existing admin login in the browser prompt. The storefront beta
+password cannot authorize moderation. Check for **Beta · live changes**
+before editing. This uses the same beta records as [local storefronts](DEVELOPMENT.md#flatspace).
+There is no local production moderation mode. If authentication or a request
+fails, the dashboard shows an error. Restart without the variable to return
+to demo mode.
+
+- **Pending** opens oldest first. Edit the caption, choose a rating from
+  1 to 5 and pick a preset or one custom emoji. **Replace photo** accepts
+  an image up to 20 MiB. Review the new preview and use **Undo replacement**
+  to keep the original. Saving permanently replaces the stored image.
+  **Save changes** keeps pending posts private. **Save and accept** publishes
+  all edits together.
+  **Private details** includes the source IP, upload time in UTC and post ID.
+  Keep these details out of screenshots and support reports.
+- **Accepted** allows the same edits on live posts. It shows the wall order and marks the first five landing posts.
+  Lower manual priorities appear earlier. Priority 1 corresponds to API
+  position 0. Unnumbered posts follow in upload order. Use **Return to upload
+  order** and save to remove a priority. Reload the storefront to see changes.
+- **Decline** and **Take down** hide a post and clear its placement. In
+  **Declined**, restore it to Pending for another review or confirm permanent
+  deletion. If deletion was interrupted, retry it from this queue. Permanent
+  deletion removes the photo and record including the IP. Already downloaded
+  copies remain outside the service.
+
+The [M3 verification record](plans/flatspace-m3-plan.md#review-and-handoff)
+tracks the live checks. Hosted admin page and API routing remain M4 work.
+
 ## Flatspace moderator client
 
 M2 provides an authenticated client for the [beta service](workflows/20261221_FLATSPACE_M2.md).
-The dashboard controls follow in M3. The client reads the API origin from the
+The client reads the API origin from the
 selected stack using the project AWS profile. It prompts for the existing
 admin login privately. The beta site password cannot authorize moderation.
 

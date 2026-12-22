@@ -92,6 +92,61 @@ function createHandler({ workspace, store, secret, valid, verify, now = () => ne
       isBase64Encoded: true, body: data.toString('base64') }
   }
 
+  async function patch(event, entry, multipart) {
+    const bytes = body(event, 16384 + (multipart ? maxImage : 0))
+    let text, picture
+    if (multipart) {
+      const form = await new Response(bytes, { headers: { 'content-type': event.headers['content-type'] } })
+        .formData().catch(() => null)
+      check(form && [...form.keys()].sort().join(',') === 'changes,picture')
+      text = form.get('changes')
+      picture = form.get('picture')
+      check(picture instanceof File && typeof text === 'string' && Buffer.byteLength(text) <= 16384)
+    } else text = bytes.toString('utf8')
+    let changes
+    try { changes = JSON.parse(text) } catch { throw new Invalid(400) }
+    check(changes && typeof changes === 'object' && !Array.isArray(changes))
+    const keys = Object.keys(changes)
+    check((picture || keys.length) && keys.every(k => ['status', 'caption', 'score', 'iconId', 'position'].includes(k)))
+    check(valid({ ...entry, ...changes }))
+    if ('status' in changes) {
+      check(statuses.includes(changes.status))
+      check(!(entry.status === 'declined' && changes.status === 'accepted'), 409)
+    }
+    if (changes.position !== undefined && changes.position !== null) {
+      check((changes.status ?? entry.status) === 'accepted' && Number.isSafeInteger(changes.position) && changes.position >= 0)
+    }
+    if (changes.status && changes.status !== 'accepted') changes.position = null
+    check(!entry.deleting, 409)
+    // Retry interrupted cleanup before replacing its only reference.
+    // Never delay an urgent takedown on private object cleanup.
+    if (entry.retiredImageKey && (picture || changes.status !== 'declined')) {
+      await store.remove(entry.retiredImageKey)
+      changes.retiredImageKey = null
+    }
+    changes.updatedAt = new Date(Math.max(Date.parse(now()), Date.parse(entry.updatedAt) + 1)).toISOString()
+    if (!picture) return store.update(entry.id, changes, entry)
+
+    const photo = await decode(picture)
+    const imageKey = 'photos/' + randomUUID() + '.webp'
+    await store.save(imageKey, photo)
+    // Publish the photo and its edits together. Keep the old key private until
+    // removal succeeds so a later edit or hard delete can finish cleanup.
+    let updated
+    try {
+      updated = await store.update(entry.id, { ...changes, imageKey, imageVersion: randomUUID(), retiredImageKey: entry.imageKey }, entry)
+    } catch (error) {
+      const current = await store.get(entry.id)
+      if (current?.imageKey !== imageKey) {
+        await store.remove(imageKey)
+        throw error
+      }
+      updated = current
+    }
+    await store.remove(entry.imageKey)
+    return updated
+  }
+
   async function moderate(event, method, path) {
     const { authorization, origin, 'sec-fetch-site': site } = event.headers
     check(authorization && auth.valid(authorization, await secret('/flat-girl/admin/authorization-sha256')), 401)
@@ -113,32 +168,25 @@ function createHandler({ workspace, store, secret, valid, verify, now = () => ne
     check(entry, 404)
     if (method === 'GET') {
       if (preview) return image(entry)
-      const { imageKey, digest, ...details } = entry
+      const { imageKey, retiredImageKey, digest, ...details } = entry
       return json(200, { workspace, ...details })
     }
+    const type = event.headers['content-type'] || ''
+    const multipart = method === 'PATCH' && /^multipart\/form-data;/i.test(type)
     check(origin === 'https://admin.flatgirl.net' && (!site || site === 'same-origin')
-      && /^application\/json(?:;|$)/i.test(event.headers['content-type'] || ''), 403)
+      && (multipart || /^application\/json(?:;|$)/i.test(type)), 403)
+    const expected = event.headers['if-match']
+    if (expected !== undefined) check(expected === JSON.stringify(entry.updatedAt), 409)
     if (method === 'DELETE') {
-      await store.update(id, { status: 'declined', position: null, updatedAt: now(), deleting: true })
+      await store.update(id, { status: 'declined', position: null, updatedAt: now(), deleting: true }, entry)
+      if (entry.retiredImageKey) await store.remove(entry.retiredImageKey)
       await store.remove(entry.imageKey)
       await store.delete(id)
       return json(200, { workspace, deleted: true })
     }
     check(method === 'PATCH', 405)
-    let changes
-    try { changes = JSON.parse(body(event, 16384).toString()) } catch { throw new Invalid(400) }
-    check(changes && Object.keys(changes).length && Object.keys(changes).every(k => ['status', 'caption', 'position'].includes(k)))
-    if ('caption' in changes) check(valid({ ...entry, caption: changes.caption }))
-    if ('status' in changes) {
-      check(statuses.includes(changes.status))
-      check(!(entry.status === 'declined' && changes.status === 'accepted'), 409)
-    }
-    if ('position' in changes && changes.position !== null) {
-      check((changes.status ?? entry.status) === 'accepted' && Number.isSafeInteger(changes.position) && changes.position >= 0)
-    }
-    if (changes.status && changes.status !== 'accepted') changes.position = null
-    const updated = await store.update(id, { ...changes, updatedAt: now() }, entry.status)
-    const { imageKey, digest, submittedIp, ...saved } = updated
+    const updated = await patch(event, entry, multipart)
+    const { imageKey, retiredImageKey, digest, submittedIp, ...saved } = updated
     return json(200, { workspace, ...saved })
   }
 
@@ -163,8 +211,8 @@ function createHandler({ workspace, store, secret, valid, verify, now = () => ne
         const rows = await store.list('accepted')
         rows.sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity)
           || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
-        return json(200, { posts: rows.slice(0, limit ? Number(limit) : undefined).map(({ id, caption, iconId, score }) =>
-          ({ picture: '/api/flatspace/images/' + id, caption, iconId, score })) })
+        return json(200, { posts: rows.slice(0, limit ? Number(limit) : undefined).map(({ id, caption, iconId, score, imageVersion }) =>
+          ({ picture: '/api/flatspace/images/' + id + (imageVersion ? '?v=' + imageVersion : ''), caption, iconId, score })) })
       }
       const id = path.split('/').pop()
       check(path === '/api/flatspace/images/' + id && uuid.test(id), 404)

@@ -75,9 +75,8 @@ authorization digest reaches SSM (used by the shared Lambda@Edge router) and
 the retained KVS (rollback compatibility). The AWS CLI
 adapter uses a mode-600 temporary JSON file, deleted on command completion, to
 keep the digest out of arguments/logs; it never writes the password. Ordinary
-stack updates preserve stored credentials. Existing deployments should first use
-`make beta-auth-migrate PROFILE=flat-girl` after the access update; this preserves
-the password. See the [shared-edge migration](workflows/20261106_SHARED_EDGE_MIGRATION.md).
+stack updates preserve stored credentials. The shared-edge migration copied the
+existing KVS digest to SSM without changing the beta password.
 Beta and production now share viewer handlers and cache settings; the beta router
 authenticates requests before cached content is served.
 
@@ -351,6 +350,5 @@ cache, canonical links and unauthenticated beta access on both hostnames.
 A rollback restores old bytes without deleting retained objects or changing
 Shopify stock/publication. Older policy objects may remain reachable. Closing sales
 requires the Shopify procedure in [SHOPIFY.md](SHOPIFY.md#sales-controls-for-the-public-token-storefront),
-not only a waitlist artifact. Production launch is a separate Session 7 cutover;
-its ordered deployment and list-9 automation checks belong in a dedicated dated
-migration workflow before execution.
+not only a waitlist artifact. Production launch and list-9 automation checks are covered in
+[Session 7 of the Shopify plan](plans/shopify-integration-plan.md).

@@ -34,7 +34,7 @@ exports.dependencies = () => {
       return dynamo.send(new db.PutItemCommand({ TableName, ConditionExpression: 'attribute_not_exists(id)',
         Item: Object.fromEntries(Object.entries(entry).map(([k, v]) => [k, value(v)])) }))
     },
-    async update(id, changes, status) {
+    async update(id, changes, expected) {
       const names = {}, values = {}, sets = [], removes = []
       for (const [k, v] of Object.entries(changes)) {
         names['#' + k] = k
@@ -44,12 +44,15 @@ exports.dependencies = () => {
           sets.push('#' + k + ' = :' + k)
         }
       }
-      if (status) {
-        names['#status'] = 'status'
-        values[':before'] = value(status)
-      }
+      names['#status'] = 'status'
+      names['#updatedAt'] = 'updatedAt'
+      names['#imageKey'] = 'imageKey'
+      values[':before'] = value(expected.status)
+      values[':time'] = value(expected.updatedAt)
+      values[':photo'] = value(expected.imageKey)
+      const match = '#status = :before AND #updatedAt = :time AND #imageKey = :photo'
       const result = await dynamo.send(new db.UpdateItemCommand({ ...key(id), ReturnValues: 'ALL_NEW',
-        ConditionExpression: status ? 'attribute_not_exists(deleting) AND #status = :before' : 'attribute_exists(id)',
+        ConditionExpression: changes.deleting ? match : 'attribute_not_exists(deleting) AND ' + match,
         UpdateExpression: 'SET ' + sets.join(', ') + (removes.length ? ' REMOVE ' + removes.join(', ') : ''),
         ExpressionAttributeNames: names, ExpressionAttributeValues: values }))
       return row(result.Attributes)

@@ -175,8 +175,8 @@ builds render the same sample posts and make no Flatspace API calls.
 
 The client encodes the preview pixels as WebP or JPEG, capped at 2,048 px
 and 2 MiB. The mock checks the declared size and file signature. It accepts
-the same dummy token as local signup. The [temporary store](../../web/server/dev/flatspace-mock.ts)
-holds the latest 32 uploads for up to 15 minutes. Pending entries have no
+the same dummy token as local signup. The temporary M1 store, since removed,
+held the latest 32 uploads for up to 15 minutes. Pending entries have no
 public read route. M2 still needs independent image decoding, server-side
 Turnstile verification, upload authorization and persistent storage.
 

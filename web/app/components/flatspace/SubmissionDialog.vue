@@ -219,7 +219,7 @@ onBeforeUnmount(() => {
               </div>
               <p id="score-error" role="alert">{{ attempted && !score ? 'Choose a score.' : '' }}</p>
             </fieldset>
-            <p class="note">Our team chooses what goes on the wall and may edit captions.
+            <p class="note">Our team chooses what goes on the wall and may edit captions, ratings and emoji or replace photos.
               <template v-if="!mock">Share only photos you have permission to publish. We save your IP for abuse reports.
                 <NuxtLink to="/policies/contact-information/">Request removal</NuxtLink>.</template></p>
           </div>

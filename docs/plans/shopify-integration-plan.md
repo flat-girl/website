@@ -12,17 +12,18 @@ freshness for an exact displayed count. No source switch has been made.
 
 **Next inventory work:** define and implement the owner's proposed secure Admin
 API check/cache with event-driven refresh, then validate it around stock changes.
-Admin reads and caches also require freshness evidence; they are not assumed
-instantaneous. Scope and acceptance requirements are recorded in the
-[experiment conclusion](../workflows/20261117_SHOPIFY_THEME_DATA_PROOF.md#next-approach--planned-not-implemented).
-This is future work, not an implemented backend. Session 5 and the older session
-handoff below remain separate work.
+Define sellable stock across online fulfillment locations. Keep Admin
+credentials server-side. Reconcile missed events and prevent duplicate or
+out-of-order updates from overwriting newer counts. Set a freshness target,
+record the last successful check and define what visitors see when data is
+stale. Verify both display and pre-checkout reads around real stock changes.
+Keep Shopify's cart and checkout stock enforcement and subtotal validation.
+Implementation is pending.
 
-**Latest local revision:** schema 2 uses product price/availability and the owner's
+**November 17 experiment.** Schema 2 uses product price/availability and the owner's
 requested `product.selected_or_first_available_variant.inventory_quantity` lookup,
 with no hardcoded variant ID or loop. The owner reports successful installation
-and an update arriving before their Admin API read refreshed. The template is
-now under `shopify/theme/templates/`. Repeatable checks use
+and an update arriving before their Admin API read refreshed. Repeatable checks use
 `tools/shopify_stock_check.py`. Repeated stability verification remains pending.
 The following comparison describes the older template.
 
@@ -33,8 +34,8 @@ Ten identical direct Storefront product reads returned 369/370 at 2:32 PM Centra
 At 2:46 PM, with an updated actual count of 358, ten theme reads returned 364
 seven times and 358 three times. The theme failed this stability check.
 US-context reads matched 364 in earlier snapshots, but their repeated stability
-and the cause of the fluctuations remain unverified. Follow the
-[theme-data proof workflow](../workflows/20261117_SHOPIFY_THEME_DATA_PROOF.md).
+and the cause of the fluctuations remain unverified. See the
+[paired diagnostic](../SHOPIFY.md#repeat-the-ten-read-theme-check).
 The frontend data source is unchanged pending that proof, including cross-origin
 browser access and freshness. The older session handoff below concerns separate work.
 
@@ -50,8 +51,9 @@ deployment or Shopify configuration changes.
 
 Read this document's current state, decisions, contracts, and the selected
 session. Read `docs/README.md`, `docs/workflows/README.md`, that session's listed
-source files and applicable AGENTS.md instructions. One-off deployment steps belong
-in a dated migration workflow; link its commands and status from this plan. Use `git status` before editing; preserve existing changes.
+source files and applicable AGENTS.md instructions. Record deployment status in this plan.
+Use a workflow only for steps the owner must perform. Check `git status`
+before editing and preserve existing changes.
 Do not reread every historical milestone plan or redo the completed API proof.
 Work on the selected session only, update its handoff, and leave a specific
 next action. If a session needs splitting, record the boundary and remaining work.
@@ -899,8 +901,7 @@ and matching decisions, deduplication results, known limitations, and launch che
 working hosted checkout/order status, and a practiced recovery path.
 
 **Read:** all completion handoffs, current deployment/signup/Shopify/Meta guides,
-production config, and the selected release manifest. Use a dated workflow for
-the actual launch, linked from `docs/workflows/README.md`.
+production config, and the selected release manifest. Record launch results here.
 
 **Execute:**
 

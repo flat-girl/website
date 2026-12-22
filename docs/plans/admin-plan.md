@@ -384,9 +384,10 @@ Validation: 53 backend/infrastructure tests, TypeScript checking, and example/li
 configuration synthesis pass. Regression coverage includes a one-hour absence,
 same-hour replacement, eight-day absence with expired live cache, cross-refresh
 visitor deduplication, hidden staged history, lost checkpoint replies, and resumed
-snapshots older than one hour. Frontend behavior is unchanged. See the
-[incremental-refresh workflow](../workflows/20261108_ADMIN_INCREMENTAL_REFRESH.md)
-for deployment order and the one-time schema 3 cache initialization.
+snapshots older than one hour. Frontend behavior is unchanged. The first authenticated
+refresh initializes schema 3. Reverting to schema 2 would require restoring
+projected Scan permission before switching back to the old Lambda. Keep the
+indexes and historical cache intact.
 
 Deployment completed November 8, 2026. The user explicitly approved the two time
 indexes, scoped read-permission change, and metrics backend update. Both indexes
@@ -404,6 +405,6 @@ incremental refresh is not claimed by these deployment checks.
 November 18, 2026: the owner requested Meta versus TikTok **ViewContent** counts
 to show where visits come from, explicitly clarifying that signup attribution is
 not required. Stage 5 of the [Meta sales dataset plan](meta-sales-dataset-plan.md#5-capture-view-sources-and-display-them-in-admin)
-defines current-request source rules, storage, admin aggregates and UI. The
-[view source rollout](../workflows/20261118_VIEW_SOURCE_ATTRIBUTION.md) is pending.
+defines current-request source rules, storage, admin aggregates and UI. Implementation and
+rollout are pending.
 The preceding implementation history remains unchanged.

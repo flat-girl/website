@@ -11,12 +11,9 @@ Beta and production hosting/signup are deployed; the user verified welcome email
 delivery and preserved unsubscribe status. Milestone 4 is implemented and checked
 locally; the user confirmed Meta accepted the manual regression events November 6.
 Beta and production are deployed; DynamoDB records and Meta acceptance are confirmed.
-Production edge failures exposed a short enqueue deadline; the local delivery fixes
-and per-event completion checkpoints have rollout instructions in the
-[delivery-fix workflow](../workflows/20261106_META_DELIVERY_FIXES.md).
-A subsequent local parity revision unifies beta/production viewer handlers and
-caching; its password-preserving upgrade is recorded in the
-[shared-edge workflow](../workflows/20261106_SHARED_EDGE_MIGRATION.md). Milestones 5–6 are pending.
+The [Milestone 4 handoff](milestone-4-plan.md) records the enqueue deadline fix,
+delivery checkpoints and the switch to shared viewer handlers and caching
+while preserving the beta password. Milestones 5–6 are pending.
 This document is the cross-session summary; detailed implementation plans belong
 in their respective sessions. Milestone 2 included read-only AWS discovery;
 no infrastructure has been changed by the agent.

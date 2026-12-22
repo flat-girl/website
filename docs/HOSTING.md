@@ -13,7 +13,8 @@ See the [infrastructure diagram](INFRASTRUCTURE.md) and the
 [Flatspace M2 workflow](workflows/20261221_FLATSPACE_M2.md). Flatspace adds
 an access stack and two service stacks. Only the access and beta service
 stacks are deployed. The isolated beta photo bucket is unversioned so
-permanent deletion removes the stored photo.
+permanent deletion removes the stored photo. The [moderator edit update](plans/flatspace-m3-plan.md#beta-service-update)
+is pending for the beta Lambda.
 
 The original architecture uses eight stacks: access, shared certificate, shared images,
 beta site, production site, beta signup, production signup, and admin. Five private/versioned S3 buckets hold sources plus
@@ -53,8 +54,7 @@ Templates exceeding the inline size limit fail instead of gaining implicit
 asset-upload privileges. The shared certificate is retained on removal.
 
 [Meta CAPI](META.md) adds environment-specific SQS delivery, durable DynamoDB event records, and Lambda@Edge tracking.
-Both environments are deployed; historical upgrades are recorded in
-[dated workflows](workflows/README.md).
+Both environments are deployed. See the [Meta implementation history](plans/milestone-4-plan.md).
 
 The independent [admin dashboard](ADMIN.md) adds an admin stack with a private
 static site, authenticated metrics API, and writable aggregate cache. Existing

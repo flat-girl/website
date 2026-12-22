@@ -188,7 +188,10 @@ Local Nuxt and static preview default to the beta API. Set
 `FLATSPACE_BETA_CREDENTIAL='username:password'` in ignored `web/.env` using
 the existing beta site login. The loopback proxy adds it server-side. Use
 the [M2 workflow](workflows/20261221_FLATSPACE_M2.md) for initial setup and
-the [moderator client](ADMIN.md#flatspace-moderator-client) to review posts.
+the [local admin panel](ADMIN.md#flatspace-moderation) to review posts.
+Start admin with the live beta target and select **Beta** in the shared
+admin header to see local uploads. The default admin demo queue stays separate.
+The [moderator client](ADMIN.md#flatspace-moderator-client) is also available.
 
 Set `FLAT_GIRL_FLATSPACE_SITE_KEY` in `web/.env` to the dedicated local
 widget's public key. The beta API checks the hostname and action

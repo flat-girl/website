@@ -7,4 +7,4 @@ Project documentation lives in [docs](docs/README.md).
 - [Plush blanket header card](print/plush-blanket/README.md)
 - [Sticker pack header card and print files](print/sticker-pack/README.md)
 - [AWS operations](docs/HOSTING.md)
-- [Dated migration and recovery workflows](docs/workflows/README.md)
+- [Manual workflows](docs/workflows/README.md)

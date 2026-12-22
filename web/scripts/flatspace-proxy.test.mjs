@@ -38,7 +38,10 @@ test('local proxy only forwards allowed storefront requests to the selected work
   process.env.FLATSPACE_PRODUCTION_API = 'https://example.execute-api.us-east-1.amazonaws.com'
   assert.equal(await request(submit, 'POST', origin), 403)
   assert.equal(await request(posts), 200)
-  assert.equal(calls.length, 3)
+  const image = '/api/flatspace/images/2cb88635-5122-4a2d-9a1d-31064043c30d'
+  assert.equal(await request(image + '?v=75d7260a-bd0c-4ac4-ad4b-454dbb7e10d0'), 200)
+  assert.equal(await request(image + '?v=other'), 404)
+  assert.equal(calls.length, 4)
   assert.equal(calls[2].headers.authorization, undefined)
   assert.equal(calls[2].url, process.env.FLATSPACE_PRODUCTION_API + posts)
 })

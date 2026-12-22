@@ -81,11 +81,6 @@ browser checks below. Keys are shared: rotation affects both environments.
 
 ## 3. Deploy and verify beta
 
-If you already encountered the initial Stage tagging failure, use the
-[one-time recovery procedure](workflows/20261105_BETA_SIGNUP_TAGGING_RECOVERY.md) before
-retrying. A rolled-back stack and retained log group cannot be recreated in place
-with the normal deploy command.
-
 Create the backend disabled, then review and apply its enable change:
 
 ```sh
@@ -233,9 +228,6 @@ It does not use the real widget or contact Brevo. Do not publish that fixture;
 use `make site-build` for environment-validated release artifacts.
 
 ## Meta integration
-
-The resolved [initial beta tagging failure](workflows/20261105_BETA_SIGNUP_TAGGING_RECOVERY.md)
-is retained as a historical recovery workflow, not a normal redeployment step.
 
 Signup includes cookies on requests and enables exact-origin
 credentialed CORS. Successful Brevo create/list-write results enqueue a Meta Lead;

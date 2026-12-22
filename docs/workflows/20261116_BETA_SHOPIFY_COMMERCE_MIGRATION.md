@@ -14,8 +14,8 @@ below is incomplete. The readiness audit confirmed unauthenticated beta returns
 Use this workflow to move the existing beta waitlist to public-token Shopify
 commerce, add policy routing, and change beta signup to Brevo list **10**.
 Production's local list-9 configuration is outside this beta migration; do not
-apply the production signup or site stacks here. A later production launch needs
-its own dated migration workflow.
+apply the production signup or site stacks here. See the
+[Shopify plan](../plans/shopify-integration-plan.md) for production launch.
 
 Before execution, confirm the `flat-girl` operator and `flat-girl-beta` publisher
 profiles from [Access](../ACCESS.md), existing beta credentials, prepared image

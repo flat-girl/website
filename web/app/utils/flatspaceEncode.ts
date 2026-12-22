@@ -1,4 +1,4 @@
-import { flatspaceUploadLimit } from '#shared/utils/flatspace'
+import { flatspaceUploadLimit } from '../../shared/utils/flatspace'
 
 export async function encodeFlatspacePhoto(canvas: HTMLCanvasElement | OffscreenCanvas,
   image: ImageBitmap | HTMLImageElement, width: number, height: number) {

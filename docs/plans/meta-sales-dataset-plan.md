@@ -35,8 +35,7 @@ This plan does not authorize or record an executed deployment.
 
 **Additional requirement, November 18:** classify `ViewContent` by where the visit
 came from and show that breakdown in admin. The owner clarified that this is
-visit-source reporting, not signup/Lead attribution. See stage 5 and the separate
-[view source rollout](../workflows/20261118_VIEW_SOURCE_ATTRIBUTION.md).
+visit-source reporting, not signup/Lead attribution. See [stage 5](#5-capture-view-sources-and-display-them-in-admin).
 
 ## Current implementation
 
@@ -289,8 +288,20 @@ isolated fixtures/beta; do not fabricate production ad clicks for acceptance.
 labels in their stored ViewContent rows and the matching admin range; untagged
 visits remain visible under Direct / unknown. No signup change is required.
 Estimated engineering time: 4–6 hours plus AWS index/edge propagation.
-Deployment, cache migration and recovery use the
-[view source workflow](../workflows/20261118_VIEW_SOURCE_ATTRIBUTION.md).
+
+**Rollout pending.** Keep this independent of the dataset and credentials
+change. Record the previous backend and admin releases. Grant additive index
+access first, then deploy compatible workers and indexes to beta and production
+in that order. Confirm backfill is complete and both indexes are ACTIVE.
+Enable edge classification in beta before production. Verify cache isolation,
+routing, authentication and GPC after propagation. Record when collection starts
+in each environment. Deploy the admin reader, rebuild schema 4 with authenticated
+refreshes, compare source totals and publish the dashboard last.
+
+Retain both indexes, prior snapshots and permissions for rollback. Restore the
+previous admin release and reader if needed. Revert faulty edge capture while
+keeping workers compatible with queued messages. Preserve event records and
+delivery flags.
 
 ## 6. Validate and hand off
 

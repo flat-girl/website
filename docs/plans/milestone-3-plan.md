@@ -561,10 +561,8 @@ The agent checked the live AWS resource schemas for API, Stage, DomainName,
 ApiMapping, Integration, and Route; corrected Stage tagging/untagging and scoped
 domain certificate attachment/removal permissions; and added regression assertions.
 Signup logs now use `RetainExceptOnCreate` while retaining established logs on
-update/delete. The [signup runbook](../workflows/20261105_BETA_SIGNUP_TAGGING_RECOVERY.md)
-contains the concrete user-run access update and one-time cleanup/retry commands.
-No recovery writes were executed by the agent. Live rollout was still pending
-at this correction; the completion record below supersedes that status.
+update/delete. The user subsequently resolved the failed deployment. Its one-time
+cleanup does not apply to the live stacks. The agent made no recovery writes.
 
 
 ## Completion handoff — November 5, 2026

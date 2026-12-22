@@ -19,11 +19,11 @@ repository root, even when the guide is inside `docs/workflows/`.
 | [Notifications](NOTIFICATIONS.md) | Subscriber owner alerts and failure handling |
 | [Admin](ADMIN.md) | Dashboard, aggregate cache, and admin deployment |
 
-## Migrations and incident recovery
+## Manual workflows
 
-Use [dated workflows](workflows/README.md) for one-time upgrades, cutovers, and
-historical recovery procedures. Their prerequisites and recorded status determine
-whether they apply; they are not a checklist to rerun on every deployment.
+Use the [workflow index](workflows/README.md) for tasks that require the
+owner to enter secrets, change settings in external accounts, or perform
+other hands-on steps.
 
 ## Plans and implementation history
 
@@ -35,23 +35,12 @@ for current behavior.
 
 ## Where new documentation belongs
 
-**Before writing deployment instructions, decide whether they are routine operations
-or a one-off change.** A first rollout, required deployment order across stacks,
-list/configuration cutover, or recovery for a specific revision belongs in a dated
-**migration workflow**, even when the commands themselves are ordinary `make`
-commands and execution is deferred to another session.
-
-Create or update that workflow before completing the implementation handoff. Mark
-unexecuted work **pending**, index it in `docs/workflows/README.md`, and link it from
-the affected guides and plan. Keep the execution steps in one place: do not append
-a session-specific rollout checklist to `DEPLOYMENT.md`, another operational guide,
-or a plan. Those documents retain reusable behavior and a link to the workflow.
-
-- Keep reusable setup, commands, architecture, and troubleshooting in the relevant guide.
-- Keep implementation plans, the roadmap, and their historical evidence in `docs/plans/`.
-- Put one-time migration, rollout, cutover, and incident-recovery procedures in
-  `docs/workflows/YYYYMMDD_NAME.md`, using the event date and an uppercase descriptive name.
-- Include applicability, prerequisites, execution order, verification, recovery
-  guidance when relevant, and recorded completion status in each workflow.
-- Link to workflows from the relevant guide and workflow index; do not copy their steps back into the guide.
-- Keep the repository-root README as a navigation entry point. Keep source and configuration in their existing directories.
+- Keep reusable setup, commands, architecture, deployment and recovery guidance
+  in the relevant operational guide.
+- Keep implementation plans, rollout dependencies, pending checks and evidence
+  in the relevant plan or handoff under `docs/plans/`. Routine deployments and
+  deferred changes do not need their own workflow files.
+- Create a [manual workflow](workflows/README.md) only when the owner must
+  perform steps that existing documentation does not cover.
+- Keep the repository-root README as a navigation entry point. Keep source and
+  configuration in their existing directories.

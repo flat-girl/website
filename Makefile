@@ -15,7 +15,7 @@ bootstrap = $(if $(filter 1,$(BOOTSTRAP)),--bootstrap,$(if $(filter 0,$(BOOTSTRA
 release = $(if $(strip $(RELEASE)),--release $(call quote,$(RELEASE)))
 no_dry_run = $(if $(filter 0,$(DRY_RUN)),,$(error This target does not support DRY_RUN; use cloud-diff for infrastructure previews))
 
-.PHONY: help server server-down cloud-preflight cloud-diff cloud-deploy beta-auth beta-auth-migrate beta-enabled \
+.PHONY: help server server-down admin-server admin-server-down cloud-preflight cloud-diff cloud-deploy beta-auth beta-auth-migrate beta-enabled \
         sources-import sources-pull image-crop images-prepare images-ensure images-check \
         site-build site-publish site-verify site-rollback signup-secrets signup-preflight signup-status signup-enabled
 
@@ -23,8 +23,11 @@ help:
 	@printf '%s\n' \
 	  'Run from the repository root. AWS targets require PROFILE explicitly.' \
 	  '' \
-	  '  make server       (run Nuxt on localhost and the LAN in this terminal)' \
-	  '  make server-down  (stop this checkout’s Nuxt dev server)' \
+	  '  make server             (run the storefront on localhost and the LAN)' \
+	  '  make server-down        (stop this checkout’s storefront dev server)' \
+	  '  make admin-server       (run admin on 127.0.0.1:3010 with demo data)' \
+	  '  make admin-server FLAT_GIRL_ADMIN_FLATSPACE_TARGET=beta  (live beta moderation)' \
+	  '  make admin-server-down  (stop this checkout’s admin dev server)' \
 	  '  make wordart      (rebuild both storefront titles)' \
 	  '  make cloud-preflight PROFILE=default' \
 	  '  make cloud-diff PROFILE=default STACK=access' \
@@ -58,14 +61,16 @@ help:
 	  'See docs/ACCESS.md and docs/DEPLOYMENT.md for rollout order.'
 
 # npm invokes Nuxt through this checkout's bin path, including when started manually.
-dev_server_pids = ps -Ao pid=,command= | awk -v cli=$(call quote,$(CURDIR)/web/node_modules/.bin/nuxt) \
+server server-down: dev_server_dir = web
+admin-server admin-server-down: dev_server_dir = admin
+dev_server_pids = ps -Ao pid=,command= | awk -v cli=$(call quote,$(CURDIR)/$(dev_server_dir)/node_modules/.bin/nuxt) \
   '{ pid = $$1; if (sub(/^[[:space:]]*[0-9]+[[:space:]]+([^[:space:]]*\/)?node[[:space:]]+/, "") && index($$0 " ", cli " dev ") == 1) print pid }'
 
-server:
+server admin-server:
 	@if [ -n "$$($(dev_server_pids))" ]; then echo 'Dev server is already running.'; \
-	else cd web && exec npm run dev; fi
+	else cd $(dev_server_dir) && exec npm run dev; fi
 
-server-down:
+server-down admin-server-down:
 	@pids="$$($(dev_server_pids))"; \
 	if [ -n "$$pids" ]; then kill -TERM $$pids; \
 	else echo 'Dev server is already stopped.'; fi

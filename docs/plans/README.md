@@ -5,8 +5,9 @@ Start with the [implementation roadmap](IMPLEMENTATION-PLAN.md).
 The [Flatspace integration plan](flatspace-integration-plan.md) covers four
 milestones. [M1 — storefront and submission dialog](flatspace-m1-plan.md) is
 complete. [M2 — cloud API and local storefront](flatspace-m2-plan.md)
-is deployed to beta. M3 integrates the admin panel and covers the remaining
-live checks. M4 covers hosted beta and production release.
+is deployed to beta. [M3 — admin panel and moderation](flatspace-m3-plan.md)
+is implemented locally. The beta service update and authenticated walkthrough are pending.
+M4 covers hosted beta and production release.
 
 For ecommerce work, use the [Shopify integration plan](shopify-integration-plan.md).
 Its next session is local storefront UI with mocks, followed by separately scoped
@@ -24,6 +25,6 @@ backend, signup, beta verification, domains, attribution, and launch sessions.
 
 Plans preserve decisions and evidence as recorded at the time. Use the
 [operational guides](../README.md) for current behavior and
-[dated workflows](../workflows/README.md) for one-time migrations and recovery.
+[manual workflows](../workflows/README.md) for steps that require the owner.
 
 New project plans belong in this directory. Commands run from the repository root.

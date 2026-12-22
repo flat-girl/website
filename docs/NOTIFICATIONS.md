@@ -6,9 +6,8 @@ all preexisting DNS records were preserved. The owner confirmed removal of
 Brevo's notification step, verified the delivered seed's Message-ID and passing
 DKIM/SPF/DMARC, and confirmed that the queued test containing
 `threading-test@flatgirl.invalid` grouped into the same Gmail conversation.
-Beta was subsequently deployed and enabled during the
-[November 14 rollout](workflows/20261114_KMS_USAGE_REDUCTION.md). Both environments
-now have their own notification threads.
+Beta notifications were enabled November 14. Each environment has its own
+notification thread.
 
 The [initial SES/Brevo cutover workflow](workflows/20261110_SUBSCRIBER_NOTIFICATION_CUTOVER.md)
 contains the deployment, thread-seeding, Message-ID verification, and enablement

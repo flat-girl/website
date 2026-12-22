@@ -1,6 +1,6 @@
 # Flatspace integration plan
 
-**Updated December 22, 2026 · [M1](flatspace-m1-plan.md) complete · [M2](flatspace-m2-plan.md) beta backend deployed**
+**Updated December 22, 2026 · [M1](flatspace-m1-plan.md) complete · [M2](flatspace-m2-plan.md) beta backend deployed · [M3](flatspace-m3-plan.md) implemented locally, live checks pending**
 
 Flatspace is a curated wall of funny Flat Girl photos. Each post pairs one image
 with a caption of up to 128 characters and a playful rating out of five.
@@ -24,7 +24,7 @@ detailed plan before planning the next milestone.
   choose a rating icon and score, and see how the team may edit and publish
   their entry. Cloudflare Turnstile checks for spam before upload. A receipt
   confirms the moderators received the entry. Publication is never automatic.
-- **In admin**, a moderator checks the image, edits the caption if needed
+- **In admin**, a moderator checks the image, can edit the caption, rating, emoji or photo
   and accepts or declines the post. They can reorder the feed, take a post
   down, restore it for review or permanently delete it.
 
@@ -51,7 +51,7 @@ the manual order restores upload order. Approval time has no effect.
 | --- | --- | --- |
 | [M1 · Build the storefront experience](flatspace-m1-plan.md) | Follow the landing row to the profile and try the modal with sample posts | Nuxt development and generated site |
 | [M2 · Cloud API and local storefront](flatspace-m2-plan.md) | Submit locally, review via API, accept, reorder, soft-delete and hard-delete posts | Nuxt dev and locally served static build against the beta service |
-| M3 · Admin panel | Complete the same review and ordering tasks in the dashboard | Local admin and storefront against the same beta data |
+| [M3 · Admin panel](flatspace-m3-plan.md) | Complete the same review and ordering tasks in the dashboard | Local admin and storefront against the same beta data |
 | M4 · Beta and production release | Verify the hosted experience in beta, then release and check production | Password-protected beta, then public site |
 
 ### M1 · Build the storefront experience
@@ -87,7 +87,7 @@ hosted storefront releases can follow independently.
 
 Add a Flatspace view to the [admin dashboard](../ADMIN.md) using M2's
 authenticated endpoints. Keep the selected workspace visible. Show the photo,
-editable caption, current status and last update. Keep the IP and upload time
+editable caption, rating and icon, current status and last update. Keep the IP and upload time
 available in private details. Support acceptance, decline, restoration and
 manual ordering. Clearly distinguish permanent deletion from taking a post
 down and confirm it before removing the image and record.
@@ -110,9 +110,7 @@ approved feed. Check moderation access, public visibility and submissions.
 Agree who monitors the queue and handles removal requests.
 
 **Ready when** beta and production results are recorded, production contains
-only intended content and private details stay private. Record one-off
-operations in [dated workflows](../workflows/README.md)
-linked from the relevant milestone plans.
+only intended content and private details stay private.
 
 ## Integration points to carry into detailed plans
 
@@ -129,9 +127,11 @@ linked from the relevant milestone plans.
 - **M2** explains permission to share the image, editorial changes, public
   display, IP collection for abuse reporting and how to request removal.
   Agree how long to keep IPs and declined content before public submissions.
-- **M2** enforces caption-only edits in the API. **M3** exposes them in admin.
-  Preserve the submitted picture, score and icon.
+- **M3** extends M2's caption edits to the score, emoji and photo. Preserve
+  the upload time and IP. The [beta service update](flatspace-m3-plan.md#beta-service-update)
+  is pending.
 
-**Next handoff** — Plan the M3 admin panel using the existing beta post.
+**Next handoff** — Complete the [M3 beta walkthrough](flatspace-m3-plan.md#live-beta-walkthrough)
+with an admin login. Preserve the existing beta post during dashboard testing.
 The [M2 rollout record](../workflows/20261221_FLATSPACE_M2.md) distinguishes
 verified behavior from the live checks pending for M3.

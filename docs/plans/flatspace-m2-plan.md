@@ -1,6 +1,6 @@
 # Flatspace M2 — cloud API and local storefront
 
-**December 22, 2026 · Beta rollout complete · Remaining live checks in M3**
+**December 22, 2026 · Beta rollout complete · Remaining live checks in [M3](flatspace-m3-plan.md)**
 
 See the [infrastructure diagram](../INFRASTRUCTURE.md) and
 [rollout and recovery workflow](../workflows/20261221_FLATSPACE_M2.md).
